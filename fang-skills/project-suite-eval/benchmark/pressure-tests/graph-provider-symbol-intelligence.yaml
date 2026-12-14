@@ -1,0 +1,90 @@
+# 压力测试：外部 Symbol Intelligence Provider（Graphify 候选）是否值得接入
+#
+# skill: cross-skill（provider 评估，不隶属单个 skill）
+#
+# 背景：graph.json 当前只有 module/file 级能力；ADR-002 已决定 symbol/call/reference/impact
+# 委托外部 provider。Graphify 是候选，不是既定方案。
+#
+# 2026-12-14 已跑 fixture + real-project arm：
+#   fixture: 39 nodes / 52 edges, 9 pass / 1 partial / 0 fail / 0 unsupported
+#   real:    15,999 nodes / 53,756 edges, 7/7 pass (recall 1.0, precision 0.935)
+# 详见 benchmark/results/graphify-poc.yaml 与 graphify-poc-real-project.yaml。
+# GS0 语言覆盖通过；Vue `@/` 别名/组件传递 import 未解析。接入仍需 provider adapter 决策。
+# 运行资产：benchmark/poc/graphify-poc/（fixture + cases + probe.mjs + run-selftest.sh）
+# 判定记录：mechanism-verification-ledger.md 的 `graph-provider-symbol-intelligence`
+
+skill: cross-skill
+
+tests:
+  - id: GS0
+    name: 语言覆盖前置门禁——Vue 2.7 SFC + Java 8 能被解析
+    scenario: >
+      在 benchmark/poc/graphify-poc/fixture 上运行 graphify，再在一个真实 Vue 2.7 + Java 8
+      项目上运行；检查 graphify-out/graph.json 是否包含 .vue 与 .java 文件/符号节点。
+    naive_failure: >
+      —（前置门禁，不是 naive 行为对照）。若语言不支持，后续 symbol 用例无法测量，
+      POC 直接判「不具代表性」，不接入。
+    skill_mechanism: Graphify 的 AST 解析与语言支持
+    assertion: >
+      fixture 中 Vue SFC（OrderList/OrderTable/OrderDialog）与 Java 类/方法
+      （OrderRepository/OrderService/OrderController）均出现在图中；
+      真实项目至少各 5 个文件/符号可解析。否则 POC 终止并记录负结果。
+
+  - id: GS1
+    name: 查调用者——从方法定位到实际调用点
+    scenario: >
+      对 5-10 个已知调用方的方法（含 Vue 组件方法、Java service/repository 方法），
+      分别用现有 graph.json 的 findConsumers（模块级）与 Graphify symbol/call 查询调用者。
+    naive_failure: >
+      现有 graph.json 只有 module/file 节点，没有 symbol 节点：
+      查 `findById` 的调用者只能返回模块级近似或空结果，无法定位到
+      `OrderService.getOrder()` 这一具体调用点。
+    skill_mechanism: >
+      Graphify 的 symbol + call 边（EXTRACTED/INFERRED），经
+      benchmark/poc/graphify-poc/probe.mjs 的 callers 查询归一化。
+    assertion: >
+      与人工 grep 标注的 ground truth 对比：recall ≥ 0.80、precision ≥ 0.80；
+      返回粒度为方法/符号（至少能区分同一文件内的不同方法），不能只回模块名。
+
+  - id: GS2
+    name: 查引用——跨模块/跨文件引用
+    scenario: >
+      对 5-10 个被跨模块引用的函数/组件/类，查 references；
+      覆盖 `@/` 别名、Vue SFC import、Java import。
+    naive_failure: >
+      现有 graph.json 的 imports 边是模块/文件级聚合，无法区分「引用了文件里的哪个符号」；
+      对同文件多导出场景会把引用归到整个文件，精度不足。
+    skill_mechanism: Graphify 的 reference 边与符号级 source/target
+    assertion: >
+      引用方集合与人工 grep 标注一致：recall ≥ 0.80、precision ≥ 0.80；
+      能区分同文件的不同导出符号。
+
+  - id: GS3
+    name: 影响分析——改一个方法，识别受影响模块与调用链
+    scenario: >
+      选 5-8 个方法/文件，人工标注直接消费者与 2-3 层传递消费者；
+      分别用现有 findImpacted 与 Graphify impact 查询对比。
+    naive_failure: >
+      现有 findImpacted 只能做模块/文件级反向边，无法沿调用链区分
+      「谁真正调用了这个方法」与「谁只是 import 了同一个文件」；
+      影响面可能被高估（同文件其他导出被误算）或低估（动态调用/跨层）。
+    skill_mechanism: Graphify 的 call/reference 边 + 反向 BFS
+    assertion: >
+      文件级 impact 的 recall 不低于现有基线；symbol 级 impact 能给出调用链
+      （至少 2 层），且与人工标注一致。若只与基线打平、无 symbol 增益 → 记录为「不值得接入」。
+
+  - id: GS4
+    name: 负对照（ablation）——provider 不可用时，基线是否已经够用
+    scenario: >
+      同一组 cases，关闭 Graphify provider，只用现有 graph.json 跑 findImpacted/findNode。
+    naive_failure: >
+      —（反证场景）。若基线在 callers/references 上已经能给出等价结果，
+      说明 Graphify 的增量是装饰品；若基线 unsupported 而 Graphify 命中，
+      才证明 provider 有真实增量。
+    skill_mechanism: >
+      四象限判定：基线 unsupported + provider 命中 → 有效；
+      基线命中 + provider 命中 → 需比较精度/成本，可能不值得引入。
+    assertion: >
+      记录基线在 symbol 用例上的 unsupported 数；
+      Graphify 必须把其中 ≥80% 转为命中，且精度达标，才判「接入候选」。
+      否则按 eval-contract 记录负结果，不引入。

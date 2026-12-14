@@ -1,0 +1,101 @@
+# Graphify POC — synthetic fixture arm (real Graphify output)
+# Date: 2026-12-14
+# This IS real Graphify output (graphify 0.9.130), not a hand-written sample.
+# Scope: the 10-case synthetic Vue 2.7 + Java 8 fixture. Real-project arm still pending.
+
+id: graphify-poc-synthetic-20261214
+tool:
+  name: graphify
+  version: 0.9.130
+  install: temporary uv venv at /tmp/graphify-poc-venv (not a Suite dependency)
+  build_command: graphify update . --no-cluster
+  output: fixture/graphify-out/graph.json
+  counts: { nodes: 39, edges: 52 }
+  link_relations: [contains, method, references, calls, imports_from, indirect_call]
+
+cases: benchmark/poc/graphify-poc/cases.json
+scorer: benchmark/poc/graphify-poc/probe.mjs
+
+result:
+  pass: 9
+  partial: 1
+  fail: 0
+  unsupported: 0
+  mean_recall: 0.967
+  mean_precision: 1.0
+  exit: 0
+
+per_case:
+  - { id: F1, type: callers, query: formatPrice, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: F2, type: callers, query: getOrderList, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: F3, type: impact, query: src/api/order.js, status: pass, recall: 1.0, precision: 1.0 }
+  - id: F4
+    type: impact
+    query: src/utils/format.js
+    status: partial
+    recall: 0.67
+    precision: 1.0
+    expected: [OrderTable, OrderDialog, OrderList]
+    actual: [OrderDialog.priceText(), OrderTable.priceText()]
+    note: >
+      Vue component imports are unresolved (`imports_from` targets `ref_components`),
+      so OrderList is not reachable as a transitive consumer of format.js.
+  - { id: J1, type: callers, query: findById, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: J2, type: callers, query: getOrder, status: pass, recall: 1.0, precision: 1.0 }
+  - id: J3
+    type: impact
+    query: java/src/main/java/com/example/order/OrderRepository.java
+    status: pass
+    recall: 1.0
+    precision: 1.0
+    expected: [OrderService, OrderController]
+    actual_raw:
+      - OrderService
+      - OrderService.OrderService()
+      - OrderService.getOrder()
+      - OrderService.submit()
+      - OrderController
+      - OrderController.OrderController()
+      - OrderController.detail()
+      - OrderController.submit()
+    note: >
+      Owner-collapsed for scoring: class + method granularity collapses to
+      OrderService / OrderController, matching the expected class-level set.
+      Graphify is richer, not wrong.
+  - { id: J4, type: references, query: saveOrder, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: SI1, type: impact-symbol, query: formatPrice, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: SI2, type: impact-symbol, query: findById, status: pass, recall: 1.0, precision: 1.0 }
+
+cross_check_native_cli:
+  callers_formatPrice: ["src/components/OrderDialog.vue:16 priceText()", "src/components/OrderTable.vue:13 priceText()"]
+  callers_findById: ["java/src/main/java/com/example/order/OrderService.java:13 .getOrder()"]
+  affected_format_js: ["priceText() (OrderDialog.vue)", "priceText() (OrderTable.vue)"]
+  affected_OrderRepository: ["OrderService", "OrderService.getOrder", "OrderService.submit", "OrderController", "OrderController.detail", "OrderController.submit"]
+  note: native `graphify callers/affected` agrees with the probe on the above; rg cross-check skipped because ripgrep is not installed.
+
+capability_matrix:
+  symbol_callers: supported (EXTRACTED)
+  symbol_references: supported (EXTRACTED)
+  symbol_impact: supported (EXTRACTED, depth 2 verified)
+  file_impact: supported via file -> contains -> callers; Vue component transitive imports unresolved
+  module_impact: not evaluated (synthetic fixture)
+
+decision:
+  status: real-project-arm-complete
+  reason: >
+    Synthetic arm: 9 pass / 1 partial / 0 fail / 0 unsupported.
+    Real-project arm: 7/7 pass, recall 1.0, precision 0.935
+    (see benchmark/results/graphify-poc-real-project.yaml).
+    Remaining gap: Vue `@/` alias and component transitive imports are unresolved.
+    Graphify is a viable symbol provider, complementary to graph.json, not a drop-in.
+  non_goals_preserved:
+    - graph.json SSOT unchanged
+    - Graphify not made a Suite dependency
+    - no merge with knowledge-index
+
+pass_fail: partial-pass
+scope_note: synthetic fixture; real-project arm recorded in graphify-poc-real-project.yaml
+repro_note: >
+  The temporary venv and the /tmp real-project copy were deleted after the run
+  per project decision. Recreate them from the recorded install/build commands;
+  the expected graph counts and case results above are the reproducibility metadata.

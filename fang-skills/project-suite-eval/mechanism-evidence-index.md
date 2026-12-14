@@ -15,6 +15,8 @@
 | `routing-orchestrator-r6` | `skills/pipeline-orchestrator/SKILL.md` | （R6，见 `cross-skill-routing.yaml` 说明） | round19 · B1 Routing L2 | 2026-11-27 | PASS（L2 2/2；未改 Run 契约） |
 | `producer-contract-field` | `runtime/contracts/*`（Producer 契约字段） | 未建 | round12/13 仅 suite 侧 | — | UNTESTED（缺 native 臂） |
 | `frontmatter-read` | `runtime/knowledge/knowledge-compiler.md` | 未建 | round13 仅真实修复 | — | UNTESTED（缺 native 臂） |
+| `tester-changed-file-evidence` | `skills/project-tester/prompts/discovery.md`、`execution.md`、`validation.md#V7`、`skills/project-generator/prompts/execution.md`（写 changedFiles） | `project-tester.yaml#P6`（负对照 P7） | 各 Skill 台账 · project-tester；P6 L1 2 reps | 2026-12-14 | 🟡 一致性放大器（coverage=decorate，不得作为覆盖率机制；registration suite 2/2 vs native 1/2；非阻断登记契约） |
+| `graph-provider-symbol-intelligence` | `runtime/contracts/graph-query.md`（provider 抽象）、`shared/schemas/graph.schema.json`（capabilities 枚举） | `graph-provider-symbol-intelligence.yaml#GS0–GS4` | 跨 Skill 机制；POC 资产 `benchmark/poc/graphify-poc/`；结果 `benchmark/results/graphify-poc.yaml`、`graphify-poc-real-project.yaml` | synthetic + real-project / 2026-12-14 | 🟡 初步通过（synthetic 9 pass / 1 partial；real-project 7/7 pass，recall 1.0 / precision 0.935；Vue `@/` alias gap） |
 
 ## 使用约定
 

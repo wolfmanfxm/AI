@@ -1,0 +1,58 @@
+{
+  "project": "dongfeng-changxing-workspace",
+  "description": "Real-project baseline cases. Ground truth from grep on 2026-12-14. These cases are for the baseline arm; Graphify's arm must reuse the same file unchanged.",
+  "cases": [
+    {
+      "id": "S1",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getCurrentUserNum",
+      "expected": [
+        "AuthServiceApplication",
+        "MenuInfoApplication",
+        "OrgInfoApplication",
+        "TeamInfoApplication",
+        "OperatorSignInfoApplication",
+        "OperatorMgrAplyApplication",
+        "OperatorInfoApplication"
+      ],
+      "why": "grep -rln 'CurrentLoginInfoUtil.getCurrentUserNum(' over cop-ucp/cop-opr/cop-fsc/cop-dbcommon returns 7 unique caller files."
+    },
+    {
+      "id": "S2",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getCurrentUserInfo",
+      "expected": [
+        "AuthServiceApplication",
+        "LayotMgmtApplication",
+        "OrgInfoApplication",
+        "TeamInfoApplication"
+      ],
+      "why": "grep -rln 'CurrentLoginInfoUtil.getCurrentUserInfo(' returns 4 external caller files; the fsc CurrentLoginInfoUtil self-call is excluded from this case."
+    },
+    {
+      "id": "S3",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getImageSuffix",
+      "expected": ["ImageUtil"],
+      "why": "grep -rln 'getImageSuffix(' returns ImageUtil.java only; caller is ImageUtil.getBase64PrefixByFileName in the same class."
+    },
+    {
+      "id": "I1",
+      "type": "impact",
+      "level": "file",
+      "file": "cop-ucp-ui/src/axios/index.js",
+      "depth": 1,
+      "excludeTypes": ["function", "method"],
+      "expected": [
+        "前端基座",
+        "前端子应用 · 运营作业",
+        "前端子应用 · 网络/伙伴主数据",
+        "前端 http"
+      ],
+      "why": "The aggregated graph node api-frontend-axios is used by 3 UI modules and api-frontend-http. This is the module-level baseline; it does NOT list the 54 actual importer files."
+    }
+  ]
+}

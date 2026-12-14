@@ -1,0 +1,59 @@
+# Graphify POC — baseline arm (suite graph.json), 2026-12-14
+#
+# This is an OBSERVED baseline run, not a Graphify result.
+# Graphify was not installed on this machine, so the provider arm is `not_run`.
+# Do not cite this file as evidence that Graphify works or does not work.
+
+id: graphify-poc-baseline-20261214
+hypothesis: >
+  The current module/file-level graph.json cannot answer symbol-level
+  caller/reference queries; it can answer file-level impact at module granularity.
+  A symbol-level provider (Graphify candidate) would need to convert the
+  unsupported cases into correct answers to be worth integrating.
+
+baseline:
+  graph: /Users/fangxiangming/Work/Ly/东风畅行/workspace/.project-knowledge/graph.json
+  graph_format: suite
+  counts: { nodes: 50, edges: 101 }
+  cases: benchmark/poc/graphify-poc/cases.dongfeng-changxing.json
+  command: >
+    node benchmark/poc/graphify-poc/probe.mjs
+    --graph <workspace>/.project-knowledge/graph.json
+    --cases benchmark/poc/graphify-poc/cases.dongfeng-changxing.json
+    --label real-baseline-dongfeng-changxing
+  result:
+    pass: 1
+    partial: 0
+    fail: 0
+    unsupported: 3
+    mean_recall: 0.25
+    mean_precision: 0.25
+  per_case:
+    - { id: S1, type: callers, query: getCurrentUserNum, status: unsupported, reason: no symbol node }
+    - { id: S2, type: callers, query: getCurrentUserInfo, status: unsupported, reason: no symbol node }
+    - { id: S3, type: callers, query: getImageSuffix, status: unsupported, reason: no symbol node }
+    - { id: I1, type: impact, query: cop-ucp-ui/src/axios/index.js, status: pass, recall: 1.0, precision: 1.0 }
+
+graphify:
+  status: run_synthetic_and_real_project
+  result_files:
+    - benchmark/results/graphify-poc.yaml
+    - benchmark/results/graphify-poc-real-project.yaml
+  note: >
+    graphify 0.9.130 was installed in a temporary venv and run on both the
+    synthetic fixture (9 pass / 1 partial / 0 fail / 0 unsupported) and a
+    read-only copy of the real Dongfeng Changxing sources (7/7 pass, recall 1.0,
+    precision 0.935). Remaining gap: Vue `@/` alias and component transitive imports.
+  required_next_step: >
+    Decide whether to build a provider adapter behind graph-query's capability
+    abstraction. Do not replace graph.json; do not make Graphify a hard dependency.
+
+scope:
+  project: dongfeng-changxing-workspace (Vue 2.7 + Java 8 monorepo)
+  production_validation: unavailable
+  note: >
+    The 3 symbol cases are grep-verifiable ground truth. The 1 impact case is
+    module-level and deliberately passes: it shows the baseline is not useless,
+    only insufficient for symbol-level questions.
+
+pass_fail: untested

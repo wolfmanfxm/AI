@@ -1,0 +1,94 @@
+{
+  "project": "graphify-poc-fixture",
+  "description": "Ground truth is grep-verifiable against fixture/. Expected labels are matched by case-insensitive substring against returned node labels.",
+  "cases": [
+    {
+      "id": "F1",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "formatPrice",
+      "expected": ["OrderTable", "OrderDialog"],
+      "why": "OrderTable.priceText and OrderDialog.priceText both call formatPrice()."
+    },
+    {
+      "id": "F2",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getOrderList",
+      "expected": ["OrderList"],
+      "why": "OrderList.load() calls getOrderList()."
+    },
+    {
+      "id": "F3",
+      "type": "impact",
+      "level": "file",
+      "file": "src/api/order.js",
+      "depth": 2,
+      "excludeTypes": ["function", "method"],
+      "expected": ["OrderDialog", "OrderList"],
+      "why": "OrderDialog and OrderList import from src/api/order.js."
+    },
+    {
+      "id": "F4",
+      "type": "impact",
+      "level": "file",
+      "file": "src/utils/format.js",
+      "depth": 2,
+      "excludeTypes": ["function", "method"],
+      "expected": ["OrderTable", "OrderDialog", "OrderList"],
+      "why": "OrderTable/OrderDialog import format.js; OrderList imports both components."
+    },
+    {
+      "id": "J1",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "findById",
+      "expected": ["OrderService"],
+      "why": "OrderService.getOrder() calls repository.findById()."
+    },
+    {
+      "id": "J2",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getOrder",
+      "expected": ["OrderController"],
+      "why": "OrderController.detail() calls service.getOrder()."
+    },
+    {
+      "id": "J3",
+      "type": "impact",
+      "level": "file",
+      "file": "java/src/main/java/com/example/order/OrderRepository.java",
+      "depth": 3,
+      "excludeTypes": ["function", "method"],
+      "expected": ["OrderService", "OrderController"],
+      "why": "OrderService depends on OrderRepository; OrderController depends on OrderService."
+    },
+    {
+      "id": "J4",
+      "type": "references",
+      "level": "symbol",
+      "symbol": "saveOrder",
+      "expected": ["OrderDialog"],
+      "why": "OrderDialog.submit() references saveOrder()."
+    },
+    {
+      "id": "SI1",
+      "type": "impact-symbol",
+      "level": "symbol",
+      "symbol": "formatPrice",
+      "depth": 1,
+      "expected": ["OrderTable", "OrderDialog"],
+      "why": "Changing formatPrice() impacts both priceText() callers."
+    },
+    {
+      "id": "SI2",
+      "type": "impact-symbol",
+      "level": "symbol",
+      "symbol": "findById",
+      "depth": 2,
+      "expected": ["OrderService", "OrderController"],
+      "why": "OrderRepository.findById <- OrderService.getOrder <- OrderController.detail."
+    }
+  ]
+}

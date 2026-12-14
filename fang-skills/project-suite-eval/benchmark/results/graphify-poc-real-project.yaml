@@ -1,0 +1,111 @@
+# Graphify POC — real-project arm (Dongfeng Changxing)
+# Date: 2026-12-14
+# Graphify 0.9.130, run on a read-only /tmp copy of the real sources.
+# This is real output, not a synthetic fixture.
+
+id: graphify-poc-real-project-20261214
+tool:
+  name: graphify
+  version: 0.9.130
+  install: temporary uv venv at /tmp/graphify-poc-venv (not a Suite dependency)
+  build_command: graphify update . --no-cluster
+  build_cwd: /tmp/graphify-real (copy of real sources; original untouched)
+  output: /tmp/graphify-real/graphify-out/graph.json
+  graph_size: 31 MB
+  counts: { nodes: 15999, edges: 53756 }
+
+source_scope:
+  original: /Users/fangxiangming/Work/Ly/东风畅行/workspace
+  copied:
+    - cop-ucp-ui/src
+    - cop-opr-ui/src
+    - cop-fsc-ui/src
+    - cop-ucp/cop-ucp-web-server/src/main/java
+    - cop-fsc/cop-fsc-web-server/src/main/java
+    - cop-opr/cop-opr-web-server/src/main/java
+    - cop-dbcommon/cop-dbcommon-web-server/src/main/java
+  files_copied: 2753
+  files_extracted: 2428
+
+language_coverage:
+  vue_nodes: 6078
+  java_nodes: 7054
+  js_nodes: 1352
+  md_nodes: 36
+  empty_source_file_nodes: 1479   # reference placeholders / non-file nodes
+  warnings:
+    - 6 Vue SFCs had syntax errors and were partially extracted (menu.vue / sub-menu.vue in 3 UI apps)
+    - 201 code files yielded no symbols (package-info.java and similar)
+
+cases: benchmark/poc/graphify-poc/cases.dongfeng-changxing.graphify.json
+scorer: benchmark/poc/graphify-poc/probe.mjs
+
+result:
+  pass: 7
+  partial: 0
+  fail: 0
+  unsupported: 0
+  mean_recall: 1.0
+  mean_precision: 0.935
+  exit: 0
+
+per_case:
+  - { id: S1, type: callers, query: getCurrentUserNum, status: pass, recall: 1.0, precision: 0.88 }
+  - { id: S2, type: callers, query: getCurrentUserInfo, status: pass, recall: 1.0, precision: 0.67 }
+  - { id: S3, type: callers, query: getImageSuffix, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: I4, type: impact-symbol, query: getCurrentUserNum, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: I5, type: impact, query: cop-ucp-ui/src/axios/loadingService.js, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: I6, type: impact, query: cop-ucp/.../CurrentLoginInfoUtil.java, status: pass, recall: 1.0, precision: 1.0 }
+  - { id: I7, type: impact, query: cop-fsc/.../CurrentLoginInfoUtil.java, status: pass, recall: 1.0, precision: 1.0 }
+
+native_cli_cross_check:
+  callers_getCurrentUserNum: works (7 grep-verified callers; graph also returns some method-level extras)
+  callers_getImageSuffix: works
+  affected_CurrentLoginInfoUtil: works for the ucp/fsc class/file split
+
+limitations:
+  - >-
+    Vue alias imports (`@/axios`, `@/components/...`) are unresolved: the graph
+    creates `ref_axios` / `ref_components` placeholders instead of linking the
+    actual file. The 54 `@/axios` importer files are therefore not reachable as
+    file-level impact consumers.
+  - >-
+    Synthetic F4 shows the same gap for Vue component transitive imports:
+    OrderList is not found as a transitive consumer of format.js through
+    OrderTable/OrderDialog because the component import edge is `ref_components`.
+  - 6 real Vue SFCs (menu.vue / sub-menu.vue in the 3 UI apps) had syntax errors and were partially extracted.
+  - S2 precision 0.67: Graphify returns extra callers (same-named classes / other methods); recall is still 1.0.
+
+capability_matrix:
+  symbol_callers: pass (real project, recall 1.0)
+  symbol_references: pass (synthetic; real-project references covered indirectly)
+  symbol_impact: pass (real project, depth 1 verified)
+  file_impact_resolved_imports: pass (relative JS import, Java package imports)
+  file_impact_alias_imports: partial/unsupported (Vue `@/` aliases unresolved)
+  module_impact: not evaluated (Graphify has no module-node layer)
+
+decision:
+  status: viable-symbol-provider-conditional
+  reason: >
+    Graphify is a viable symbol-intelligence provider for callers, references,
+    and symbol-level impact on a real Vue 2.7 + Java 8 codebase. It should NOT
+    replace the module-level graph.json. File-level impact on alias-imported
+    Vue modules is incomplete, so it is complementary, not a drop-in.
+  integration_condition: >
+    If integrated, do it behind the existing graph provider abstraction
+    (symbol/call/reference/impact capabilities), keep graph.json as the module
+    SSOT, and accept/document the Vue alias-import gap or fix it in a provider
+    adapter. Do not make Graphify a hard dependency.
+  non_goals_preserved:
+    - graph.json SSOT unchanged
+    - no merge with knowledge-index
+    - Graphify not a Suite dependency
+    - original workspace untouched (ran on /tmp copy)
+
+pass_fail: pass
+scope_note: real-project read-only copy; 7 labeled cases; one synthetic limitation remains for Vue component transitive imports
+repro_note: >
+  The temporary venv and /tmp/graphify-real were deleted after the run per
+  project decision. Recreate with the recorded install/build commands and the
+  source_scope list; the graph counts and case results above are the
+  reproducibility metadata.

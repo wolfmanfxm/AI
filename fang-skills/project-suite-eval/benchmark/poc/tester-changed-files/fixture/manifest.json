@@ -1,0 +1,16 @@
+{
+  "skillVersion": "1.3.0",
+  "schemaVersion": "1.0.0",
+  "status": "completed",
+  "generatedBy": "project-generator",
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "extends": {
+    "changedFiles": [
+      "src/money.js",
+      "src/order.js",
+      "src/legacy.js",
+      "src/config.js"
+    ],
+    "changeSummary": "Add legacy order migration and config constants; keep existing formatting and total behavior."
+  }
+}

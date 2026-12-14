@@ -1,0 +1,33 @@
+{
+  "_note": "TEMPLATE — replace placeholders with grep-verifiable ground truth from YOUR project. Do not generate expected values from Graphify output (circular).",
+  "project": "<project-name>",
+  "description": "10-15 symbol cases + 5-8 impact cases, covering Vue 2.7 SFC and Java 8.",
+  "cases": [
+    {
+      "id": "S1",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "<methodName>",
+      "expected": ["<CallerClassOrFile>"],
+      "why": "grep -rn '<methodName>' <src> shows this caller."
+    },
+    {
+      "id": "S2",
+      "type": "references",
+      "level": "symbol",
+      "symbol": "<functionOrMethod>",
+      "expected": ["<ReferencingFileOrClass>"],
+      "why": "grep -rn '<functionOrMethod>' <src> shows this reference."
+    },
+    {
+      "id": "I1",
+      "type": "impact",
+      "level": "file",
+      "file": "<repo/relative/path.ext>",
+      "depth": 2,
+      "excludeTypes": ["function", "method"],
+      "expected": ["<DirectConsumer>", "<TransitiveConsumer>"],
+      "why": "Manual import/call trace: A imports B, C imports A."
+    }
+  ]
+}

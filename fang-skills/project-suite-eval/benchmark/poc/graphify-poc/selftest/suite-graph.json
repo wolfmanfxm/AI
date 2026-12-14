@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "3.0.0",
+  "capabilities": ["module", "file"],
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "project": "graphify-poc-fixture",
+  "_note": "Synthetic suite-style module graph for probe self-test. NOT Graphify output and NOT evidence.",
+  "nodes": [
+    { "id": "module-format", "type": "module", "label": "format utils", "domain": "common", "files": ["src/utils/format.js"] },
+    { "id": "api-order", "type": "api", "label": "order api", "layer": "api", "files": ["src/api/order.js"] },
+    { "id": "component-order-table", "type": "component", "label": "OrderTable", "layer": "component", "files": ["src/components/OrderTable.vue"] },
+    { "id": "component-order-dialog", "type": "component", "label": "OrderDialog", "layer": "component", "files": ["src/components/OrderDialog.vue"] },
+    { "id": "view-order-list", "type": "view", "label": "OrderList", "layer": "view", "files": ["src/views/OrderList.vue"] },
+    { "id": "module-order-repository", "type": "module", "label": "OrderRepository", "domain": "order", "files": ["java/src/main/java/com/example/order/OrderRepository.java"] },
+    { "id": "module-order-service", "type": "module", "label": "OrderService", "domain": "order", "files": ["java/src/main/java/com/example/order/OrderService.java"] },
+    { "id": "module-order-controller", "type": "module", "label": "OrderController", "domain": "order", "files": ["java/src/main/java/com/example/order/OrderController.java"] }
+  ],
+  "edges": [
+    { "from": "component-order-table", "to": "module-format", "relation": "imports" },
+    { "from": "component-order-dialog", "to": "module-format", "relation": "imports" },
+    { "from": "component-order-dialog", "to": "api-order", "relation": "imports" },
+    { "from": "view-order-list", "to": "component-order-table", "relation": "imports" },
+    { "from": "view-order-list", "to": "component-order-dialog", "relation": "imports" },
+    { "from": "view-order-list", "to": "api-order", "relation": "imports" },
+    { "from": "module-order-service", "to": "module-order-repository", "relation": "depends_on" },
+    { "from": "module-order-controller", "to": "module-order-service", "relation": "depends_on" }
+  ]
+}

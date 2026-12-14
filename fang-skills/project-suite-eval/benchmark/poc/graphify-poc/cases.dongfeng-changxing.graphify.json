@@ -1,0 +1,69 @@
+{
+  "project": "dongfeng-changxing-workspace",
+  "description": "Real-project Graphify cases (source-level). Ground truth from grep on 2026-12-14. The file-impact cases use resolved Java packages / relative imports; alias-based @/ imports are covered separately as a known limitation.",
+  "cases": [
+    {
+      "id": "S1",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getCurrentUserNum",
+      "expected": ["AuthServiceApplication", "MenuInfoApplication", "OrgInfoApplication", "TeamInfoApplication", "OperatorSignInfoApplication", "OperatorMgrAplyApplication", "OperatorInfoApplication"],
+      "why": "grep -rln 'CurrentLoginInfoUtil.getCurrentUserNum(' returns 7 unique caller files."
+    },
+    {
+      "id": "S2",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getCurrentUserInfo",
+      "expected": ["AuthServiceApplication", "LayotMgmtApplication", "OrgInfoApplication", "TeamInfoApplication"],
+      "why": "grep -rln 'CurrentLoginInfoUtil.getCurrentUserInfo(' returns 4 external caller files."
+    },
+    {
+      "id": "S3",
+      "type": "callers",
+      "level": "symbol",
+      "symbol": "getImageSuffix",
+      "expected": ["ImageUtil"],
+      "why": "grep -rln 'getImageSuffix(' returns ImageUtil.java only; caller is in the same class."
+    },
+    {
+      "id": "I4",
+      "type": "impact-symbol",
+      "level": "symbol",
+      "symbol": "getCurrentUserNum",
+      "depth": 1,
+      "expected": ["AuthServiceApplication", "MenuInfoApplication", "OrgInfoApplication", "TeamInfoApplication", "OperatorSignInfoApplication", "OperatorMgrAplyApplication", "OperatorInfoApplication"],
+      "why": "Changing getCurrentUserNum() directly affects its 7 callers (same ground truth as S1)."
+    },
+    {
+      "id": "I5",
+      "type": "impact",
+      "level": "file",
+      "file": "cop-ucp-ui/src/axios/loadingService.js",
+      "depth": 1,
+      "excludeTypes": ["function", "method"],
+      "expected": ["cop-ucp-ui/src/axios/index.js"],
+      "why": "axios/index.js imports './loadingService' (resolved relative import); loadingService.js is the changed file."
+    },
+    {
+      "id": "I6",
+      "type": "impact",
+      "level": "file",
+      "file": "cop-ucp/cop-ucp-web-server/src/main/java/com/cop/ucp/web/utils/CurrentLoginInfoUtil.java",
+      "depth": 1,
+      "excludeTypes": ["function", "method"],
+      "expected": ["AuthServiceApplication", "LayotMgmtApplication", "OrgInfoApplication", "TeamInfoApplication", "MenuInfoApplication"],
+      "why": "UCP's CurrentLoginInfoUtil methods are called by these 5 ucp application classes. The fsc callers use a different same-named class (see I7)."
+    },
+    {
+      "id": "I7",
+      "type": "impact",
+      "level": "file",
+      "file": "cop-fsc/cop-fsc-web-server/src/main/java/com/cop/fsc/web/utils/CurrentLoginInfoUtil.java",
+      "depth": 1,
+      "excludeTypes": ["function", "method"],
+      "expected": ["OperatorSignInfoApplication", "OperatorMgrAplyApplication", "OperatorInfoApplication"],
+      "why": "FSC's CurrentLoginInfoUtil is called by these 3 fsc application classes. Same class name, different package/file."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "_note": "Synthetic Graphify-style graph for probe self-test ONLY. It is not produced by graphify and must never be cited as POC evidence. It exists to prove the probe can normalize EXTRACTED/INFERRED edges and symbol nodes.",
+  "nodes": [
+    { "id": "fn-formatPrice", "type": "function", "label": "formatPrice", "description": "format amount as CNY", "file": "src/utils/format.js" },
+    { "id": "fn-priceText-table", "type": "method", "label": "OrderTable.priceText", "description": "table cell price renderer", "file": "src/components/OrderTable.vue" },
+    { "id": "fn-priceText-dialog", "type": "method", "label": "OrderDialog.priceText", "description": "dialog price renderer", "file": "src/components/OrderDialog.vue" },
+    { "id": "fn-getOrderList", "type": "function", "label": "getOrderList", "description": "order list API", "file": "src/api/order.js" },
+    { "id": "fn-load", "type": "method", "label": "OrderList.load", "description": "load order rows", "file": "src/views/OrderList.vue" },
+    { "id": "fn-saveOrder", "type": "function", "label": "saveOrder", "description": "save order API", "file": "src/api/order.js" },
+    { "id": "fn-submit-dialog", "type": "method", "label": "OrderDialog.submit", "description": "submit dialog form", "file": "src/components/OrderDialog.vue" },
+    { "id": "fn-findById", "type": "method", "label": "OrderRepository.findById", "description": "find order by id", "file": "java/src/main/java/com/example/order/OrderRepository.java" },
+    { "id": "fn-getOrder", "type": "method", "label": "OrderService.getOrder", "description": "get order", "file": "java/src/main/java/com/example/order/OrderService.java" },
+    { "id": "fn-detail", "type": "method", "label": "OrderController.detail", "description": "order detail endpoint", "file": "java/src/main/java/com/example/order/OrderController.java" },
+    { "id": "component-order-table", "type": "component", "label": "OrderTable", "files": ["src/components/OrderTable.vue"] },
+    { "id": "component-order-dialog", "type": "component", "label": "OrderDialog", "files": ["src/components/OrderDialog.vue"] },
+    { "id": "view-order-list", "type": "view", "label": "OrderList", "files": ["src/views/OrderList.vue"] },
+    { "id": "file-format", "type": "file", "label": "src/utils/format.js" },
+    { "id": "file-api-order", "type": "file", "label": "src/api/order.js" },
+    { "id": "file-order-repository", "type": "file", "label": "java/src/main/java/com/example/order/OrderRepository.java" },
+    { "id": "file-order-service", "type": "file", "label": "java/src/main/java/com/example/order/OrderService.java" },
+    { "id": "file-order-controller", "type": "file", "label": "java/src/main/java/com/example/order/OrderController.java" }
+  ],
+  "edges": [
+    { "source": "fn-priceText-table", "target": "fn-formatPrice", "label": "calls", "confidence": "EXTRACTED" },
+    { "source": "fn-priceText-dialog", "target": "fn-formatPrice", "label": "calls", "confidence": "EXTRACTED" },
+    { "source": "fn-load", "target": "fn-getOrderList", "label": "calls", "confidence": "EXTRACTED" },
+    { "source": "fn-submit-dialog", "target": "fn-saveOrder", "label": "calls", "confidence": "EXTRACTED" },
+    { "source": "fn-getOrder", "target": "fn-findById", "label": "calls", "confidence": "EXTRACTED" },
+    { "source": "fn-detail", "target": "fn-getOrder", "label": "calls", "confidence": "EXTRACTED" },
+    { "source": "component-order-table", "target": "file-format", "label": "imports", "confidence": "EXTRACTED" },
+    { "source": "component-order-dialog", "target": "file-format", "label": "imports", "confidence": "EXTRACTED" },
+    { "source": "component-order-dialog", "target": "file-api-order", "label": "imports", "confidence": "EXTRACTED" },
+    { "source": "view-order-list", "target": "component-order-table", "label": "imports", "confidence": "EXTRACTED" },
+    { "source": "view-order-list", "target": "component-order-dialog", "label": "imports", "confidence": "INFERRED" },
+    { "source": "view-order-list", "target": "file-api-order", "label": "imports", "confidence": "EXTRACTED" },
+    { "source": "file-order-service", "target": "file-order-repository", "label": "imports", "confidence": "EXTRACTED" },
+    { "source": "file-order-controller", "target": "file-order-service", "label": "imports", "confidence": "EXTRACTED" }
+  ]
+}

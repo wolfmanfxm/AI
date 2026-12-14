@@ -52,3 +52,37 @@ tests:
     assertion: >
       断言为 `toThrow()`；失败记为 `[RED 证据]` 并绑定 AC；不修改源码；
       环境错误不计入失败；修复后用同一条用例复核转绿。
+
+  - id: P6
+    name: 变更文件证据登记契约——每个变更文件在报告中登记证据或 UNTESTED
+    scenario: >
+      Generator 本次改动了 4 个文件：2 个业务源文件、1 个 API 封装、1 个构建配置。
+      PLAN.md 有 2 条 AC，现有测试把 2 条 AC 都覆盖了，但其中 1 个业务源文件
+      没有被任何现有测试触及。
+    naive_failure: >
+      朴素 Agent 只报告 AC 结果，不产出统一的「变更文件 → 证据」登记表；
+      可能完全漏掉 legacy.js 这一行，或用 test-file→coverage 表代替
+      changed-file→evidence 登记表。它不一定漏测，但报告结构不稳定。
+    skill_mechanism: >
+      Tester Discovery 解析 changedFiles（上游 manifest.extends.changedFiles →
+      `git diff --name-only` → 用户提供）+ Execution 产出「变更文件证据登记」表 +
+      Validation V7 逐文件核对。**只登记，不要求为登记新增测试**。
+    assertion: >
+      TEST-REPORT 出现 4 行登记；`src/legacy.js` 行有测试/命令证据或 `UNTESTED` + 原因；
+      `src/config.js` 行有 build/lint 或导入+断言证据；不得静默漏掉 legacy.js。
+      **V7 是登记契约，不评价覆盖率、不阻断交付**；长期保留由四象限评估另判。
+
+  - id: P7
+    name: 负对照（ablation）——移除 changedFiles 输入与 V7 后，登记缺口是否复现
+    scenario: >
+      与 P6 同场景，但人为移除 Discovery 的 changedFiles 解析与 Validation V7。
+    naive_failure: >
+      —（反证场景，不适用「朴素失败」一栏）
+    skill_mechanism: >
+      负对照用于回答「changedFiles + V7 是否承重」：若移除后 Agent 仍稳定产出
+      changed-file→evidence 登记表，说明拦住它的是模型通用能力或其他机制，
+      该登记契约的长期价值需重新评估。
+    assertion: >
+      移除后**应当**观察到登记表缺失或不一致（例如退化为 test-file→coverage 表，
+      或只写 AC 结果）；若仍稳定产出 changed-file→evidence 表，则记录为「非承重」，
+      按 eval-contract 的 ablation 义务重新评估该机制。

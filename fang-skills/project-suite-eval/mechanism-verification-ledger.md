@@ -93,7 +93,7 @@ pass_fail: pass | fail | decorate | untested
 | 完整性（loading/empty/error 全状态） | 额外动作 | 强 | ❌ 装饰品 | round8：naive 也全三态覆盖（RED 弱） |
 | 遵循项目模式（不凭框架记忆） | 判断 | 弱 | 🟡 一致性放大器 | round10+复验：naive 复制最近模块（ad-hoc），suite 系统化遵循项目约定；项目用 any 是事实非 skill 缺陷——value=一致性非质量 |
 
-### project-tester（4 原则）
+### project-tester（5 原则）
 
 | 机制 | 类型 | RED 假设 | 验证状态 | 证据 |
 |------|------|---------|---------|------|
@@ -102,6 +102,7 @@ pass_fail: pass | fail | decorate | untested
 | AC 驱动（每条 AC 至少一个用例） | 额外动作 | 强 | ✅ 生效 | round5 P1：naive 只测 happy path |
 | 项目约定优先（自动检测框架） | 判断 | 弱 | ❌ 装饰品 | round10：naive 也检测 vitest + .test.ts 命名（LLM 通用能力覆盖） |
 | 失败分型 + 断言目标行为（RED 证据 ≠ 潜在 Bug） | 判断 | 弱（round17/18/19） | ❌ 装饰品 | round17/18：naive 在 L1 与 L2 都写目标断言、跑出 RED、不改源码、定位根因；suite 的 L2 增量仍只有 `[RED 证据]` 标签与 V1–V6。**round19 n=2 同结论**：naive 1 条 AC 用例 vs suite 3–4 条 RED + 边界，两边都 RED、都定位 `amount.ts:51/63`、都不改源码。L2 `Skill 调用: 成功（project-tester）` 2/2 |
+| 变更文件证据登记契约（changedFiles + V7） | 额外动作 | 弱（实测） | 🟡 一致性放大器（coverage=decorate；**登记契约，非阻断**） | 2026-12-14 L1 夹具 2 reps：coverage 四象限 = naive 不失败（native 也 2/2 补测 `legacy.js`，23/23、19/19 pass）→ **decorate，不得作为覆盖率机制**；registration 四象限 = suite 2/2 产出 changed-file→evidence 表 vs native 1/2（rep2 用 test-file→coverage 表）→ 保留为非阻断登记契约。V7 缺失只标 `[REPORT GAP]`，不阻断交付。长期保留需追踪真实运行中 `[REPORT GAP]` 是否下降。见 `benchmark/results/tester-changed-file-evidence.yaml`；场景 P6/P7 |
 
 ### project-reviewer（5 原则）
 
@@ -128,6 +129,7 @@ pass_fail: pass | fail | decorate | untested
 | **Fresh Context**（跨 Skill /clear + state-only 传递） | 声明 / 成本行为 | ⚠️ 未验证（G1 欠账） | orchestration「每个 Skill 独立 /clear，只读 state/artifact」是核心编排，但**从未被 mechanism 级 ablation 过**。属 eval-contract 记的「Resolver/Registry/Gate/Fresh Context 机制级对象零条 ablation」——见下方六段 |
 | 敏感面路由下限（complexity-gate → 至少 Standard） | 声明 + 判断 | 弱（round17/18/19） | ❌ 装饰品 / 静态 | round17/18：naive 两次都判 Standard 并要求安全审查；suite 增量是显式 `风险: HIGH` 与固定调度。**round19 2/2** 同结论；且 `complexity-gate.sh:96` 在 macOS bash 3.2 必崩（`$is_simple` 后全角逗号 + `set -u`），两次均回落 LLM rubric。**无 L2 入口**（pipeline-orchestrator 不是可加载 Skill），只能 L1。场景 `cross-skill-routing.yaml` R13 |
 | Delivery Evidence · Safety Invariant + Proof | 额外动作 | 弱（round19 中性 2/2） | ❌ 装饰品 | round18：naive 也会跑可见证明；round19 合成迁移夹具（中性 prompt，2+2）：suite 与 naive 都执行 before FAIL→after PASS、都列出未证明项。suite 增量只剩结构化 `UNPROVEN` 字段与「不计 PASS」的格式纪律。场景 `project-releaser.yaml` P1；证据范围 `synthetic / production_validation: unavailable / production_rollback: false` |
+| **Symbol Intelligence Provider**（Graphify 候选） | 外部 provider 评估 | 强（已测 synthetic + real-project cases） | 🟡 初步通过（synthetic + real-project cases） | 压力测试 `graph-provider-symbol-intelligence.yaml` GS0–GS4；POC 资产 `benchmark/poc/graphify-poc/`。**baseline arm**：畅行 `graph.json`（50 nodes / 101 edges）3/3 symbol unsupported、1/1 模块级 impact pass（`benchmark/results/graphify-poc-baseline.yaml`）。**Graphify synthetic arm**：0.9.130，39 nodes / 52 edges，9 pass / 1 partial / 0 fail / 0 unsupported，mean recall 0.967 / precision 1.0（`benchmark/results/graphify-poc.yaml`）；唯一 partial 是 Vue 组件传递 import 未解析。**real-project arm**：只读副本 2,753 文件 → 15,999 nodes / 53,756 edges（Vue 6,078 / Java 7,054），7/7 pass，recall 1.0，precision 0.935（`benchmark/results/graphify-poc-real-project.yaml`）；Vue `@/` 别名 import 未解析。结论：可行 symbol provider，与 graph.json 互补，不替代、不设硬依赖 |
 
 > ⚠️ **2026-09-17 追加（已跑 suite 侧，RED 仍未判）**：verifier V2 追加证据要求 ——
 > REUSE 裁决必须附 `命中` + `依据`（无证据 = V2 未通过），并明确「V2 = REUSE 且证据成立 →
@@ -143,12 +145,18 @@ pass_fail: pass | fail | decorate | untested
 | 判定 | 数量 | 说明 |
 |------|------|------|
 | ✅ 生效（RED 强） | 9 | 仅剩「增量分析」「Contract」「放置决议」有实测证据，其余 4 个仍理论分类待 Batch3；**round19 新增 2 条**：事实/决策分域（n=2，suite 2/2 vs naive 2/2）、风险触发独立盲扫（触发 4/4、v2 0-BLOCKER 2/2、Agent 派生 6/6） |
-| 🟡 初步通过（round17/18/19） | 0 | 无（Delivery 经中性 2+2 复测降为装饰品） |
+| 🟡 初步通过（synthetic + real-project cases） | 1 | Symbol Intelligence Provider（Graphify 0.9.130：合成夹具 9 pass / 1 partial / 0 fail / 0 unsupported；真实项目只读副本 15,999 nodes / 53,756 edges、7/7 pass、recall 1.0 / precision 0.935；Vue `@/` 别名 import 未解析） |
 | 🟡 部分/声明生效 | 2 | 分级明确（部分）、convergence（Specified，Host 解读） |
-| 🟡 一致性放大器 | 1 | 遵循项目模式——系统化遵循项目约定（value=一致性非质量，round10 实证） |
+| 🟡 一致性放大器 | 2 | ① 遵循项目模式——系统化遵循项目约定（value=一致性非质量，round10 实证）② 变更文件证据登记契约——coverage=decorate（不得作为覆盖率机制），registration 2/2 vs 1/2；value=稳定登记，非覆盖率（2026-12-14，P6 2 reps） |
 | ⚠️ 纪律强制（RED 弱） | 1 | 放置正确（强制每次对照，降漏报率） |
 | ❌ 装饰品 | 17 | round8+10 的 14 个 + round17/18/19 的 3 个（失败分型、敏感面路由下限、Delivery Safety Invariant + Proof——naive 在公平 prompt 下也做对） |
 | 未验证 | 3 | ① 跨 Skill 路由准确（仅有静态证据）② 交付契约完成度门禁（2026-09-30：机械可核但**无 agent 臂**；2026-10-08 复测：畅行回填后首个真实 GREEN 臂，仍无受控过程）③ 项目级 CLAUDE.md 入口（2026-10-08 恢复的一条被删除规格：机械可核、无 agent 臂，且**幂等性无机械证明**）——均见「回归基准记录」 |
+
+> 2026-12-14：`tester-changed-file-evidence` 判为 **🟡 一致性放大器**（P6 2 reps）；
+> `graph-provider-symbol-intelligence` 判为 **🟡 初步通过（synthetic + real-project cases）**
+> （合成夹具 9 pass / 1 partial；真实项目只读副本 7/7 pass、recall 1.0 / precision 0.935；
+> Vue `@/` 别名 import 未解析）。结论：可行 symbol provider，与 graph.json 互补；
+> 接入需另做 provider adapter 决策，不在此 POC 中改核心。两者均不计入「未验证」。
 
 ## 结论
 
@@ -808,6 +816,30 @@ A4_interactive: 交互式 2/2 Skill=1 Agent=1；一次 BLOCKER=0 由 one-way 触
 A5_smoke: check-conformance 调用 check-complexity-gate；0 error / 9 pre-existing warnings。
 B1_routing_l2: R6 2/2 自然语言发现 pipeline-orchestrator；Gate/Reuse/Decision Boundary 正确；未自建 Run/未级联。
 B3_delivery_scope: synthetic / executable-local-fixture / production_validation unavailable / production_rollback false。
+```
+
+### 机制：变更文件证据登记契约（tester changedFiles + V7）
+
+```yaml
+hypothesis: >
+  无 V7 时，naive tester 不产出稳定的「变更文件 → 证据」登记表（可能只写 AC 结果，
+  或用 test-file→coverage 表代替）；**不假设它会漏测**。V7 只做证据登记，
+  不评价覆盖率、不要求新增测试、不阻断交付。
+native_baseline: >
+  2/2 主动发现并补测 legacy.js（rep1 23/23 pass；rep2 19/19 pass），
+  但 changed-file→evidence 登记表仅 1/2（rep2 用 test-file→coverage 表）。
+suite_behavior: >
+  2/2 从 manifest.extends.changedFiles 取清单，产出「变更文件|AC|证据|结果」登记表，
+  S1–S5 全绿（rep1 10/10 pass；rep2 9/9 pass）。
+evidence: >
+  2026-12-14 L1 夹具 benchmark/poc/tester-changed-files/；
+  结果 benchmark/results/tester-changed-file-evidence.yaml。
+repeatability: legacy_addressed 2/2 both arms；registration table suite 2/2 vs native 1/2。
+pass_fail: >
+  🟡 一致性放大器：coverage 四象限 = decorate（naive 不失败 → 不得作为覆盖率机制）；
+  registration 四象限 = 保留为非阻断登记契约。长期保留待真实运行中
+  `[REPORT GAP]` 是否下降来判定。
+note: 小夹具、L1 prompt、单模块；不证明大 diff/真实项目行为。
 ```
 
 ### 环境/方法学事实

@@ -32,8 +32,10 @@ for metric in "${metrics[@]}"; do
   suite_sum=0; suite_count=0
 
   for f in "$RESULTS_DIR"/*.yaml; do
-    n=$(grep -A20 "native:" "$f" | grep "$metric:" | grep -oE '[0-9.]+' | head -1)
-    s=$(grep -A20 "project_suite:" "$f" | grep "$metric:" | grep -oE '[0-9.]+' | head -1)
+    # `|| true`: 非任务 YAML（POC/基线）没有 native:/suite:，grep 零匹配
+    # 在 `set -e -o pipefail` 下会直接终止脚本；这里要的是「跳过」，不是「出错」。
+    n=$(grep -A20 "^native:" "$f" | grep "$metric:" | grep -oE '[0-9.]+' | head -1 || true)
+    s=$(grep -A20 "^suite:" "$f" | grep "$metric:" | grep -oE '[0-9.]+' | head -1 || true)
     [ -n "$n" ] && { native_sum=$(echo "$native_sum + $n" | bc); native_count=$((native_count+1)); }
     [ -n "$s" ] && { suite_sum=$(echo "$suite_sum + $s" | bc); suite_count=$((suite_count+1)); }
   done
@@ -47,6 +49,8 @@ for metric in "${metrics[@]}"; do
 done
 
 echo ""
-echo "任务数: $(ls "$RESULTS_DIR"/*.yaml | wc -l | tr -d ' ')"
+# 只统计含 suite: 的任务结果；POC/基线等非任务 YAML 不计入任务数。
+TASK_COUNT=$(grep -l "^suite:" "$RESULTS_DIR"/*.yaml 2>/dev/null | wc -l | tr -d ' ' || true)
+echo "任务数: ${TASK_COUNT:-0}（仅统计含 suite: 的任务结果；POC/基线文件不计）"
 echo ""
 echo "⚠️ 注：这是框架。真实收益数据需要跑完至少 20 个任务才能有意义。"

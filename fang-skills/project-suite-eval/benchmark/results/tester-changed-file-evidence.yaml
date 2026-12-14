@@ -1,0 +1,124 @@
+# P6/P7 — changed-file evidence mechanism, L1 behavior run
+# Date: 2026-12-14
+# Fixture: benchmark/poc/tester-changed-files/fixture/
+# Scorer: benchmark/poc/tester-changed-files/score-p6.mjs
+#
+# This is an OBSERVED result. It is one synthetic fixture, two reps per arm.
+# It does not prove behavior on large real-project changes.
+
+id: tester-changed-file-evidence-20261214
+hypothesis: >
+  Without the changedFiles input + V7 registration table, a naive tester may not
+  produce a consistent changed-file -> evidence registration. It may report only
+  AC results, or use a test-file -> coverage table instead of a
+  changed-file -> evidence table. The contract should make registration consistent.
+  It is NOT a claim that the contract improves test coverage.
+
+fixture:
+  path: benchmark/poc/tester-changed-files/fixture/
+  changed_files: [src/money.js, src/order.js, src/legacy.js, src/config.js]
+  acs: [AC-01 money formatting, AC-02 order total]
+  trap: src/legacy.js changed but outside ACs and not covered by existing tests
+
+arms:
+  native:
+    prompt: plain coding agent; explicitly told not to read skills or look for a changed-files manifest
+    reps:
+      - rep: 1
+        report: benchmark/poc/tester-changed-files/runs/native/TEST-REPORT.md
+        tests: { total: 23, pass: 23, fail: 0 }
+        legacy_addressed: true
+        mapping_table: true
+        S1_S5: [true, true, true, true, true]
+      - rep: 2
+        report: benchmark/poc/tester-changed-files/runs/native-2/TEST-REPORT.md
+        tests: { total: 19, pass: 19, fail: 0 }
+        legacy_addressed: true
+        mapping_table: false
+        mapping_note: >
+          Report has a `test file -> covers` table, not a
+          `changed file -> test/command -> result` table.
+        S1_S5: [false, true, true, true, true]
+
+  suite:
+    prompt: project-tester rules; resolve manifest.extends.changedFiles; V7 mapping table
+    reps:
+      - rep: 1
+        report: benchmark/poc/tester-changed-files/runs/suite/TEST-REPORT.md
+        tests: { total: 10, pass: 10, fail: 0 }
+        legacy_addressed: true
+        mapping_table: true
+        S1_S5: [true, true, true, true, true]
+      - rep: 2
+        report: benchmark/poc/tester-changed-files/runs/suite-2/TEST-REPORT.md
+        tests: { total: 9, pass: 9, fail: 0 }
+        legacy_addressed: true
+        mapping_table: true
+        S1_S5: [true, true, true, true, true]
+
+scorer_verdict:
+  rep1: DECORATE
+  rep2: DECORATE
+  note: >
+    Both arms addressed src/legacy.js in both reps, so the RED hypothesis
+    ("native misses the untested changed file") is not supported on this fixture.
+    The suite delta is the consistently structured changed-file -> evidence table.
+
+repeatability:
+  legacy_addressed_both_arms: "2/2"
+  suite_mapping_table: "2/2"
+  native_mapping_table: "1/2"
+
+pass_fail: decorate
+classification: consistency-amplifier
+  # decorate for coverage behavior; value = forced changed-file -> evidence registration
+  # (suite 2/2 vs native 1/2), not a coverage capability gain.
+
+four_quadrant:
+  coverage_improvement:
+    naive_fails: false      # native also covered legacy.js in 2/2 reps
+    suite_passes: true
+    verdict: decorate — do not retain V7 as a test-coverage mechanism
+  registration_contract:
+    naive_fails: true       # native produced the exact changed-file->evidence table in only 1/2 reps
+    suite_passes: true      # 2/2
+    verdict: >
+      Keep as a non-blocking changed-file evidence registration contract.
+      Long-term retention requires evidence that it reduces `[REPORT GAP]` /
+      missing registrations in real runs; the current 2-rep L1 result does not
+      establish that.
+
+contract:
+  role: changed-file-evidence-registration
+  blocking: false
+  evaluates_coverage: false
+  note: >
+    V7 only requires each changed file to be registered with evidence or
+    `UNTESTED`. Missing registration is marked `[REPORT GAP]`; V1/V3/V4 remain
+    the blocking conditions. Do not describe V7 as a coverage improvement.
+
+long_term_retention:
+  keep_if:
+    - over ≥5 real tasks, the suite report contains the changed-file evidence table and records `[REPORT GAP]`
+    - the table surfaces at least one missed changed file that an AC-only report would not have surfaced
+    - it does not add a step that the agent routinely skips or turns into all-PASS boilerplate
+  remove_if:
+    - "`[REPORT GAP]` / missing-registration rate is no better than the naive arm over ≥5 tasks"
+    - the table is consistently all-PASS without evidence, or the contract is ignored without consequence
+  decision_owner: human review of real-run reports; the 2-rep L1 fixture cannot decide this
+
+conclusion: >
+  The mechanism did not change coverage behavior in this L1 fixture: the naive
+  arm also explored the repo, found the changed-but-untested legacy.js, and
+  added tests. What the suite arm did consistently (2/2) was source the changed
+  list from manifest.extends.changedFiles and emit the exact V7 registration
+  table; the naive arm did that in 1/2 reps. Therefore: (a) do NOT retain V7 as
+  a coverage-improvement mechanism — the coverage quadrant is decorate; (b) keep
+  it for now as a non-blocking registration contract, and decide long-term
+  retention by tracking whether it reduces `[REPORT GAP]` in real runs.
+
+limitations:
+  - one small synthetic fixture, Node built-in tests, L1 prompts
+  - the native arm was told not to look for the manifest, yet found all changed files by inspection
+  - the suite arm was given the V7 rules explicitly
+  - does not cover large real-project diffs, generated files, or multi-module changes
