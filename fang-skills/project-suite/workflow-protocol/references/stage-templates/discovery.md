@@ -24,6 +24,13 @@ Step 0 的 1–6 是**只读解析**；第 7 步才是登记（任何项目级�
 > **单一 active 任务 ≠ 当前用户意图。** 请求目标与任务 goal 不一致时不得自动接管，
 > 否则昨天未关闭的任务会把今天的新需求吞掉。
 
+> **History Recall（按需）**：用户明确要求回顾以前的工作、要求继续历史任务、或当前问题疑似与已解决问题的重复时，
+> 按 [task-identity.md 的 History Recall](../../../runtime/mechanisms/task-identity.md) 三阶段读取
+> （Search → Timeline → Details）。普通新任务**不**扫描历史，也不把历史全文注入 context。
+
+> **Task Context Read Contract**：读任务事实前先按 [state.md 的 Task Context Read Contract](../../../runtime/state/state.md)
+> 定位权威来源。没有 Planner 的任务没有 PLAN——对应事实若标「无统一权威」，显式问用户，不得把推断当已确认。
+
 **适用范围**：除 **Dispatcher 类 Skill**（`pipeline-orchestrator`）外的所有 Skill。
 Dispatcher 不创建自己的 Run，也不调用 `runtime-run.sh start`；但它必须在 Discovery 里
 **绑定一个目标 `task_id`**（选择已有任务，或经用户确认 goal 后 `task-registry.sh create`），

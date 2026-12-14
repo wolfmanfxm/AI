@@ -34,7 +34,8 @@
 | stages / 失败模式 / interface | `runtime/registry/skills.generated.yaml` |
 | 能力依赖图（`needs` / `needs_advisory`） | `runtime/registry/capability-routing.yaml` 的 `dependency_graph` |
 | 产物类型（数据流视角） | `runtime/artifacts/artifact-types.yaml` |
-| 调度顺序 / 策略 | `runtime/config/scheduler.yaml` / `skill-policy.yaml` |
+| 调度顺序 | `runtime/config/scheduler.yaml`（仅 `skill_order`） |
+| 执行策略（rollback / recovery / reliability） | `runtime/config/skill-policy.yaml` |
 
 ## 质量门与治理就绪
 

@@ -9,7 +9,6 @@ Suite 原本的存储键只有 Skill 和 Project：
 
 | 存储 | 旧路径 | 故障模式 |
 |------|--------|---------|
-| Session Memory | `runtime/memory/session.json` | 任务 B 覆盖任务 A 的 goal/assumptions |
 | Session Snapshot | `.sessions/<skill>/state.json` | 同一 Skill 的两个任务互相覆盖恢复点 |
 | Context Package | `context-package.json` | Generator 消费到上一个任务的知识包 |
 | Pipeline State | `pipeline-state.json` | 两条 Pipeline 覆盖执行记录 |
@@ -36,14 +35,10 @@ timeline 每行用 `taskId` 字段关联任务；`runId` 仍必须**每次运行
 │   ├── tasks/
 │   │   └── <task_id>/
 │   │       ├── meta.json              # 任务身份 + 生命周期
-│   │       ├── session.json           # Session Memory（按任务隔离）
 │   │       ├── context-package.json   # 知识包（按任务隔离）
 │   │       ├── pipeline-state.json    # Pipeline 执行状态（按任务隔离）
 │   │       └── manifest-<skill>.json  # 该 Skill 在本任务的 checkpoint
-│   ├── memory/
-│   │   ├── project.json               # 项目级（不按任务分区）
-│   │   └── decisions/<id>.json        # 项目级（ADR 的"为什么"）
-│   ├── state.json                     # 项目执行状态（唯一权威，含 active_tasks）
+│   ├── state.json                     # 项目执行状态（唯一权威，含 active_tasks/history）
 │   └── metrics/timeline.jsonl         # 项目级指标（一行一 run，taskId 关联）
 │
 ├── .sessions/
@@ -56,6 +51,8 @@ timeline 每行用 `taskId` 字段关联任务；`runId` 仍必须**每次运行
 ```
 
 **不按 task 分区的东西**（保持单一权威）：`state.json`、`knowledge.json`、analyzer 的 6 个根产物、`architecture/` `components/` `api/` `patterns/` 等项目知识。它们描述"项目是什么"，不是"某个任务做了什么"。
+
+**任务事实不另建独立 memory 文件**：goal 在 `meta.json`，假设与未决项在任务产物（`proposals/PLAN-<task_id>.md` 的 `# Context` / `## Pending Decisions`），执行进度在 `.sessions/<task_id>/<skill>/state.json`。同一事实只留一个载体。完整读取协议（何时读、哪些事实暂无统一权威）见 [state.md 的 Task Context Read Contract](../state/state.md)。
 
 ## 任务注册表
 
@@ -70,7 +67,6 @@ timeline 每行用 `taskId` 字段关联任务；`runId` 仍必须**每次运行
   "goal": "开发用户审批功能",
   "status": "active",
   "originating_skill": "project-planner",
-  "artifacts": { "plan": "proposals/PLAN-task-20261109-user-approval.md" },
   "created_at": "2026-11-09T10:00:00Z",
   "updated_at": "2026-11-09T10:30:00Z"
 }
@@ -79,7 +75,8 @@ timeline 每行用 `taskId` 字段关联任务；`runId` 仍必须**每次运行
 - `status`: `active` / `paused` / `completed` / `abandoned`
 - `task_id` 格式：`task-YYYYMMDD-<slug>`（slug 为 ASCII kebab-case；中文目标取拼音或英文意译）
 - 同日同名冲突由 `mkdir` 失败检测，追加 `-2`、`-3`
-- `skills[]` 已废弃：历史任务保留读取，新任务不写（执行历史以 timeline 为准）；`touch` 只刷新 `updated_at`
+- `skills[]` 已废弃：历史任务保留读取，新任务不写（执行记录以 `timeline.jsonl` 指标与 `state.json` 的 `history[]` 为准）
+- `artifacts` 已废弃：`task-registry.sh` 不再写入，也无消费者；任务产物按 `<task_id>` 命名约定定位（见 History Recall）
 - `touch` / `set-status` 对同一 Task 的 `meta.json` 做 mkdir 互斥（`.meta.lock`），
   「同一 Task + 不同 Skill」允许并行，但不能丢更新
 
@@ -145,6 +142,32 @@ PS_TASK_ID=task-20261109-order-mgmt /project-generator
 ```
 
 优先级最高，用于脚本/子 agent/CI。
+
+## History Recall（按需，不默认启用）
+
+> Task Resolution 解决「这次是哪个任务」；History Recall 解决「以前类似问题怎么处理的」。
+> 只在下列信号出现时读历史，普通新任务不扫描。
+
+| 触发 | 例子 |
+|------|------|
+| 用户要求回顾 | 「上次这个问题怎么处理的」「之前遇到过吗」 |
+| 用户要求继续历史任务 | 已在 Task Resolution 中解析到 task_id，只读该任务 |
+| 当前问题疑似重复 | 同一错误 / 同一模块 / 同一约束 |
+
+读取按三阶段渐进展开，**不要一次把历史全文注入 context**：
+
+| 阶段 | 读什么 | 目的 |
+|------|--------|------|
+| Search | `task-registry.sh list` 按 goal 关键词筛任务；`state.json` 的 `history[]` 按 `task_id` 找相关 run | 定位候选任务 |
+| Timeline | 该任务的 `runtime/tasks/<task_id>/pipeline-report.md` / `pipeline-state.json`；无 pipeline 记录时用 `state.json` 的 `history[]` 时间序；需要耗时/成本时才补 `timeline.jsonl` | 还原执行顺序与阻塞 |
+| Details | 按命名约定读 `proposals/PLAN-<task_id>.md`、`reports/{REVIEW,TEST-REPORT,REFACTOR}-<task_id>.md`、`decisions/ARCHITECTURE-<task_id>.md` | 取决策、问题与证据 |
+
+边界：
+
+- **项目知识走 Resolver**（`knowledge-index.json` → `context-package.json`）；任务产物 `indexed_by_compiler: false`，Resolver 查不到，必须按 `<task_id>` 命名约定定位。
+- `timeline.jsonl` 是指标流（timing / quality），**不是决策记录**；只作耗时/成本的补充，不作历史主索引。
+- `meta.json` 的 `artifacts` 已废弃（无写入者），不要依赖它；产物路径由命名约定推导。
+- 只取与当前问题相关的条目；普通新任务不自动扫描全部历史。
 
 ## 生命周期
 
@@ -228,7 +251,7 @@ Analyzer 会 `Always` 重建 `graph.json` / `statistics.json` / `manifest.json` 
 
 ## 历史数据迁移
 
-旧目录（`.sessions/<skill>/`、根 `context-package.json`、`runtime/memory/session.json`）不自动改：
+旧目录（`.sessions/<skill>/`、根 `context-package.json`）不自动改：
 
 1. Discovery 检测到旧路径且无任务目录 → 提示用户，`AskUserQuestion`：迁移为 `task-legacy` / 忽略并新建。
 2. 迁移 = `mv` 到 `runtime/tasks/task-legacy/` + `.sessions/task-legacy/<skill>/`，写 meta.json 标注 `"migrated_from": "legacy"`。

@@ -22,12 +22,12 @@
     "skills": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "已废弃：历史任务保留读取兼容；新任务不再写入。执行历史以 timeline.jsonl 为准（无消费者）。"
+      "description": "已废弃：历史任务保留读取兼容；新任务不再写入。执行记录以 timeline.jsonl（指标）与 state.json history[]（任务级历史）为准。"
     },
     "artifacts": {
       "type": "object",
       "additionalProperties": { "type": "string" },
-      "description": "任务产物相对 .project-knowledge/ 的路径"
+      "description": "已废弃：无运行时写入者 / 消费者。任务产物按 task_id 命名约定定位（见 task-identity.md 的 History Recall）。"
     },
     "session_id": { "type": ["string", "null"] },
     "migrated_from": { "type": ["string", "null"] },

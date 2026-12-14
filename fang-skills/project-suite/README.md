@@ -39,7 +39,7 @@ Organization Layer   — Task→Project→Organization→Personal 四层
 ┌─────────────────────────────────────────┐
 │ Workflow Protocol                        │
 │ Stage Injection · Execution Guidance · DSL│
-│ Event Bus · Memory Layer                │
+│ Event Bus                                │
 └──────────────┬──────────────────────────┘
                │
 ┌──────────────┴──────────────────────────┐
@@ -147,7 +147,6 @@ project-suite/
 ├── runtime/
 │   ├── mechanisms/            ← State · Checkpoint · Error · Gate · Event · Approval
 │   ├── registry/          ← Capability · Stage · Workflow · Routing · Extractor
-│   ├── memory/            ← Session · Project · Suite · Decision
 │   ├── tool-adapters/     ← Filesystem · Browser · Git · Network · Design
 │   ├── context/           ← Context Protocol (context.json + priority)
 │   ├── state/             ← State Management (state.json + knowledge lifecycle)

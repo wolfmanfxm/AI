@@ -17,6 +17,24 @@
 
 **规则**：判断「项目现在什么阶段、哪些 skill 完成了、有什么 blocker」——**只读 `state.json`**。manifest/session-snapshot/timeline 记录不同粒度的执行细节（skill 内子任务进度 / session 快照 / 指标），不参与「项目当前阶段」判定；冲突时以 state.json 为准。
 
+### Task Context Read Contract（非执行状态的唯一载体 + 读取时机）
+
+> 同一事实只允许一个载体。本表是**读取协议**，不是新的存储；没有 Planner 的任务不自动拥有 PLAN。
+> 标「无统一权威」的行是已知缺口——不得用 Agent 推断补位，也不得为了补齐而新建 Task Memory（等真实用例）。
+
+| 信息类型 | 权威来源 | 何时读 | 读取规则 |
+|---------|---------|--------|---------|
+| Goal | `runtime/tasks/<task_id>/meta.json` 的 `goal` | Task Resolution | 任务级唯一目标；Skill 不得覆盖 |
+| 已确认范围 / 用户约束 | 有 Planner：`proposals/PLAN-<task_id>.md` 的 Scope / `# Context`；Analyzer：任务级 `discovery.json` 的确认项 | Discovery / 方案决策前 | 只认已确认项；其他 Skill 目前**无统一权威**，需要时显式问用户 |
+| 假设 | PLAN 的 `# Context` 假设表 | 下游做方案决策前 | 仅限有 Planner 的任务；无 PLAN 时**无统一权威**，不得把推断当已确认 |
+| 未决事项 | PLAN 的 `## Pending Decisions` | 任何依赖该决策的阶段 | 不得当作已确认决策；需用户拍板 |
+| 用户反馈 / 发现 | 有 Planner：PLAN `# Context` / `## Pending Decisions`；无 Planner：任务级产物（报告 / discovery 草稿）的显式段落；都没有时写入当前 Skill snapshot 并在收尾报告标注「仅本 Skill 可读」 | 影响后续执行时 | 不得只留在对话里；跨 Skill 场景是**已知缺口**（待真实用例再补） |
+| 执行进度 | `.sessions/<task_id>/<skill>/state.json` | Resume / 中断恢复 | 按 task_id × skill 隔离，不跨 Skill 推算 |
+| 项目知识 | `context-package.json`（Resolver 产出） | 需要项目约束 / 模式时 | 唯一检索入口；不直读知识目录 |
+| 历史决策 | `.project-knowledge/decisions/`（ADR / `ARCHITECTURE-<task_id>.md`） | 做相关架构决策时 | 经 Compiler 索引；人工维护 |
+| 以前的工作 | `state.json` 的 `history[]` + `proposals/` `reports/` 下带 `<task_id>` 的文件 | 仅 History Recall 触发时 | `timeline.jsonl` 只补耗时/成本，不作主索引 |
+| 跨项目经验 | Knowledge Vault | 晋升 / 复用跨项目模式时 | 经 Promotion Reviewer + 人工确认 |
+
 ## 核心理念
 
 ```

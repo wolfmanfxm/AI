@@ -1,12 +1,15 @@
-# Scheduler Configuration v1.0.0
-# 机器可读的调度配置。替代 scheduler.md 中的自然语言描述。
+# Scheduler Configuration v2.0.0
+#
+# 本文件只承载真实被消费的调度数据：skill_order（路由决策顺序 + 同 Wave tiebreaker）。
+# 消费者：check-conformance.sh G18 / check-consistency.sh L3.5。
+#
+# 其余能力不在本文件声明，各自有权威：
+#   - 续跑 / checkpoint   → runtime/mechanisms/checkpoint.md · state-machine.md
+#   - 失败恢复 / 重试      → runtime/mechanisms/error-recovery.md
+#   - confidence 门禁阈值  → runtime/config/rules.yaml（唯一权威）
+#   - 并行边界            → runtime/protocols/orchestration.md（用户是 Dispatcher，不是调度器）
 
-version: "1.0.0"
-
-strategy:
-  mode: parallel           # parallel | sequential | adaptive
-  max_parallel: 6          # 同 Wave 最大并行 skill 数
-  dag_source: ../registry/capabilities.yaml  # DAG 来源（从 produces/consumes 推导）
+version: "2.0.0"
 
 # ── Skill 路由/调度顺序（从 skill.yaml 迁出，编排层权威）──
 # decision_order = 路由决策顺序（哪个 Skill 先尝试匹配）
@@ -22,29 +25,3 @@ skill_order:
   project-refactorer:     { decision_order: 7, priority: 60 }
   project-documenter:     { decision_order: 8, priority: 65 }
   project-releaser:       { decision_order: 9, priority: 90 }
-
-resume:
-  enabled: true            # 断点续传
-  state_source: .project-knowledge/runtime/state.json
-  detect_stale: true       # 检测上游产出是否过期
-
-checkpoint:
-  mode: decision_boundary  # decision_boundary | per_wave | manual
-  auto_approve: false      # 是否自动通过 CHECKPOINT
-  timeout_minutes: 30      # CHECKPOINT 超时（0 = 不限）
-
-failure:
-  retry: 2                 # 失败重试次数
-  retry_delay_seconds: 5   # 重试间隔
-  on_exhausted: pause      # pause | skip | abort
-
-confidence:
-  source: skill_output     # 从 Skill 的收尾报告读取（名字由 skill 自定）
-  thresholds:
-    auto_advance: 90       # ≥ 90 建议自动推进
-    warn: 70               # < 70 建议人工确认
-    block: 40              # < 40 建议阻断
-
-logging:
-  level: info              # debug | info | warn | error
-  output: .project-knowledge/runtime/scheduler.log

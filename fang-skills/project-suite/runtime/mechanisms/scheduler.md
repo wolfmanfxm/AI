@@ -1,9 +1,10 @@
-# Scheduler v1.0
+# Scheduler v2.0
 
-> 调度策略已迁移至机器可读配置。本文件保留为设计文档。
-> **配置入口：** `runtime/config/scheduler.yaml`
+> 调度顺序已迁移至机器可读配置。本文件保留为设计文档。
+> **配置入口：** `runtime/config/scheduler.yaml`（仅 `skill_order`；不声明并行 / 重试 / 门禁阈值）
 > **编排协议：** `runtime/protocols/orchestration.md`（User-as-Dispatcher）
 > **用户始终是 Dispatcher。不自动级联。**
+> 续跑 / 重试 / confidence 门禁分别以 [checkpoint.md](checkpoint.md) / [error-recovery.md](error-recovery.md) / [rules.yaml](../config/rules.yaml) 为准。
 > 历史 DAG 模式已废弃，见 [docs/archive/dag-scheduler.md](../../docs/archive/dag-scheduler.md)。
 
 ## 正式模型

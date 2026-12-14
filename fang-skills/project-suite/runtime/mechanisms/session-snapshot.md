@@ -109,7 +109,8 @@ Suite 是 **cross-skill stateless**：Skill 之间只靠 state/artifact/文件�
 | 存储 | 存什么 | 载体 |
 |------|--------|------|
 | 执行位置 | phase 进度、subtask 状态 | snapshot / `manifest.json`（checkpoint） |
-| 事实 / 为什么 | goal、assumptions、discoveries、反馈 | `runtime/tasks/<task_id>/session.json` |
+| 任务身份 | goal | `runtime/tasks/<task_id>/meta.json` |
+| 事实 / 为什么 | assumptions、discoveries、用户反馈 | 任务产物：`proposals/PLAN-<task_id>.md` 的 `# Context` / `## Pending Decisions`；无 PLAN 时写入对应 snapshot 的 `phases` 注记 |
 | 产出 | 已生成的 artifact 路径 | `.project-knowledge/` 产出文件 |
 
 最小 survival set（**落盘才算数**）：
@@ -119,6 +120,13 @@ Suite 是 **cross-skill stateless**：Skill 之间只靠 state/artifact/文件�
 - changed files 或产出路径
 - 需复用的确切 command / path（含 exact errors，若后续执行要重试）
 
+> **用户反馈保留原则**：用户明确表达、且会影响后续执行决策的反馈（否定某方案、确认某约束、
+> 要求保留某行为）**不得只存在于当前对话或当前 Skill 的快照里**。有 Planner → 写入 PLAN 的
+> `# Context` / `## Pending Decisions`；无 Planner → 写入任务级产物（报告 / discovery 草稿）的
+> 显式段落；两者都没有时，至少写入当前 Skill snapshot 并在收尾报告标注「仅本 Skill 可读」。
+> Agent 未验证的推断必须标为 `assumption`，不得写成已确认事实。跨 Skill 读取位置见
+> [state.md 的 Task Context Read Contract](../state/state.md)。
+
 淘汰优先级（对话上下文内可安全丢弃）：
 
 - stale tool output / 已确认的探索过程
@@ -126,7 +134,8 @@ Suite 是 **cross-skill stateless**：Skill 之间只靠 state/artifact/文件�
 - narration / chatter
 
 **一句判据**：对话上下文可被 compaction；持久化事实不可丢失。recover 的信息载体是
-state/artifact/session memory，不是「上次对话里我说过什么」。
+state / artifact / snapshot，不是「上次对话里我说过什么」。
 
 > 不引入任何删除/压缩算法（不学 fast-jev 的淘汰逻辑、不建 Pi 式 compaction engine）。
-> 本 invariant 只是「关键事实必须落盘」的纪律——与 memory-layer「让 Runtime 记，不让 LLM 记」一致。
+> 本 invariant 只是「关键事实必须落盘」的纪律——让 Runtime 记，不让 LLM 记；**不新建独立的
+> session memory 文件**，事实落在已有产物或 snapshot 里。

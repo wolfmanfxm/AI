@@ -8,7 +8,7 @@
 | 角色 | Skill | 职责 |
 |------|-------|------|
 | **Consumer** | pipeline-orchestrator（delivery 阶段，可选） / 用户点名独立触发 | 会话结束后走本复盘 |
-| **Carrier（发现去路）** | check-\*.sh / confidence.yaml / reviewer rules / Instinct / steering / tool-adapters | retro 发现按类别路由到这些现有消费者，不新建平行体系 |
+| **Carrier（发现去路）** | check-\*.sh / confidence.yaml / reviewer rules / Instinct 建议（交 Analyzer Phase 7，不直接写文件） / steering / tool-adapters | retro 发现按类别路由到这些现有消费者，不新建平行体系 |
 
 > 使用方式：在 orchestrator delivery 阶段 `[引用](../../../shared/primitives/session-retro.md)`，或用户点名「复盘 / retro」时直接走本原语。
 
@@ -115,6 +115,12 @@ retro 补的就是这条反向边。它的核心动作不是改业务代码，�
 
 > 每一类都先读现有检查 / 导航 / steering，确认「是否已存在但未接线」。**一个已存在但未接线的 carrier 本身就是 finding**——这把刀既适用于被审查的代码，也适用于 agent 自身的检查体系。不先查就造新 check / 新规则，等于在检查层重犯「声明无 consumer」的病。
 
+### 去重先于新增
+
+> 同一条经验第二次出现时，正确动作是**修订已有 carrier**（check / rule / playbook），不是再提一条新建议。
+> 输出前先在目标 carrier 里搜索等价条目：有则合并并说明差异，无则新增。
+> 不为同一条经验维护两份载体——重复的 check / rule 会让「哪一条真正生效」变得不可判定。
+
 ## 输出格式
 
 每次 retro 产出一条发现记录（对齐 Decision Record，交用户确认，不自动扩展）：
@@ -123,8 +129,9 @@ retro 补的就是这条反向边。它的核心动作不是改业务代码，�
 Retro[发现]: <类别> — <一句话问题>
   类别: <Navigation|Automated checks|Coding standards|Global AGENTS.md|Tool economy|No-ops|Information access>
   分类: <机械性|判断性|不适用>
-  查现有: <先查到的现有 check / carrier，或「无」>
-  路由: <check-*.sh / confidence.yaml / reviewer rules / Instinct / steering 修订 / tool-adapters>
+  查现有: <先查到的现有 check / carrier，含 file:line；或「无」>
+  去重: <目标 carrier 中是否已有等价条目；有则合并/修订，不新增>
+  路由: <carrier 类别 + 精确文件路径（check-*.sh / confidence.yaml / reviewer execution.md / analyzer Phase 7 / tool-adapters）>
   建议: <最小改动建议，交用户确认>
 ```
 
@@ -134,7 +141,7 @@ Retro[发现]: <类别> — <一句话问题>
 |---------|-------------|
 | Existential Gate / Reuse Check | 设计时防「声明无 consumer」；retro 是**会话事后**补这条边的反向版 |
 | Confidence Gate | retro 的机械性发现可成为新 gate 条件 |
-| analyzer Phase 7 Instinct | retro 的判断性发现路由到这里（Always/Prefer/Avoid/Never） |
+| analyzer Phase 7 Instinct | retro 的判断性发现作为**建议输入**交给 Phase 7 Extractor；不直接写 `candidates/instincts.yaml`（ADR-007：Extractor 是唯一 Producer） |
 | Decision Record（ADR） | retro 发现作为修改建议交用户确认，不自动写 ADR |
 
 ## 反例
@@ -148,3 +155,4 @@ Retro[发现]: <类别> — <一句话问题>
 | 每个 session 都跑 retro | 仅高信号场景触发（多轮修复 / 声明无 consumer 类 defect） |
 | No-ops 发现留着不动 | 删除或接进真实 consumer，不留「声明无 consumer」指令 |
 | 把 retro 发现再造一份与测试报告重复的证据 | 引用现有 Confidence Gate / check 结果，不重造 |
+| 每次 retro 都为同一问题新增一条规则 | 先在目标 carrier 去重；等价则修订原条目 |

@@ -6,7 +6,7 @@
 #
 # 断言：
 #   1. task-registry 创建/解析/歧义处理
-#   2. Session Memory 按 task_id 隔离（B 写入不污染 A）
+#   2. meta.json 按 task_id 隔离（B 写入不污染 A）
 #   3. Context Package 按 task_id 隔离（resolver --task）
 #   4. Session Snapshot 按 task_id × skill 隔离
 #   5. state.json history 可同时保留两个 task_id
@@ -56,20 +56,9 @@ assert_eq "显式 resolve A" "$(bash "$REG" resolve "$TASK_A" --dir "$KD")" "$TA
 assert_eq "PS_TASK_ID 覆盖" "$(PS_TASK_ID="$TASK_B" bash "$REG" resolve --dir "$KD")" "$TASK_B"
 
 # ---------------------------------------------------------------------------
-echo "=== 2. Session Memory 按 task_id 隔离 ==="
-mkdir -p "$KD/runtime/tasks/$TASK_A" "$KD/runtime/tasks/$TASK_B"
-cat > "$KD/runtime/tasks/$TASK_A/session.json" <<'EOF'
-{"session_id":"s-a","task_id":"TASK_A_ID","skill":"project-planner",
- "context":{"goal":"开发用户审批功能","user_feedback":["两级审批"],"assumptions":["假设审批为两级"]},
- "discoveries":[],"open_questions":[]}
-EOF
-cat > "$KD/runtime/tasks/$TASK_B/session.json" <<'EOF'
-{"session_id":"s-b","task_id":"TASK_B_ID","skill":"project-planner",
- "context":{"goal":"开发订单管理功能","user_feedback":[],"assumptions":["假设订单支持批量操作"]},
- "discoveries":[],"open_questions":[]}
-EOF
-A_GOAL="$(node -e 'console.log(require(process.argv[1]).context.goal)' "$KD/runtime/tasks/$TASK_A/session.json")"
-B_GOAL="$(node -e 'console.log(require(process.argv[1]).context.goal)' "$KD/runtime/tasks/$TASK_B/session.json")"
+echo "=== 2. meta.json 按 task_id 隔离 ==="
+A_GOAL="$(node -e 'console.log(require(process.argv[1]).goal)' "$KD/runtime/tasks/$TASK_A/meta.json")"
+B_GOAL="$(node -e 'console.log(require(process.argv[1]).goal)' "$KD/runtime/tasks/$TASK_B/meta.json")"
 assert_eq "A 的 goal 未被 B 覆盖" "$A_GOAL" "开发用户审批功能"
 assert_eq "B 的 goal 独立" "$B_GOAL" "开发订单管理功能"
 

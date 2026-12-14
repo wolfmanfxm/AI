@@ -137,6 +137,11 @@ Persistent knowledge → Promotion（值得跨项目才晋升）
 
 > **评估证据与治理契约分离**：行为评估的证据/结论（mechanism-verification-ledger.md、六段补完进度、benchmark 运行记录）归 `project-suite-eval/`，project-suite 只根据评估结论修复 skill 能力，不存测试证据。契约见 [eval-contract.md](eval-contract.md)。
 
+> **2026-12-14 · Memory Layer 退役 + Scheduler 收敛**：<br>
+> · 删除 `runtime/memory/memory-layer.md`——四级 JSON Memory 从未有 Producer / Consumer；真实载体是 `meta.json` 的 goal、PLAN 的假设/待决项、snapshot 的进度。载体对照与读取协议并入 [state.md 的 Task Context Read Contract](../runtime/state/state.md)（含「无统一权威」的显式缺口，不以推断补位）。<br>
+> · `scheduler.yaml` 收敛为仅 `skill_order`：`strategy.*` / `resume.*` / `checkpoint.*` / `failure.*` / `confidence.*` / `logging.*` 均无消费者，其中 `dag_source` 指向已废弃 DAG 模型；续跑 / 重试 / 门禁改由 checkpoint / error-recovery / rules.yaml 唯一承载。<br>
+> · `meta.json.artifacts` 停止写入并标废弃；任务产物按 `<task_id>` 命名约定定位（见 [History Recall](../runtime/mechanisms/task-identity.md)）。
+
 ### P2 — Knowledge Consumption
 
 - [ ] Context Resolver 跨项目

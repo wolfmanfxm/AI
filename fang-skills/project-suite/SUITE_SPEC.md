@@ -243,7 +243,7 @@ RefactoredCode | Documentation | Release | PipelinePlan | Recommendation
 | 断点续传 | `runtime/mechanisms/checkpoint.md` | ✅（manifest-<skill>.json 读写，按 task_id 分区） |
 | 任务身份 / 多任务隔离 | `runtime/mechanisms/task-identity.md` | ✅（task_id + task-registry.sh + Task Resolution） |
 | 单写者（项目级真相） | `runtime/mechanisms/single-writer.md` | ✅（writer-lock.sh；analyzer/releaser） |
-| DAG 调度 | `runtime/mechanisms/scheduler.md` | ✅（按 capabilities.yaml 优先级） |
+| 调度顺序 | `runtime/config/scheduler.yaml` | ✅（仅 `skill_order`；能力依赖由 produces/consumes 推导，不是调度器） |
 | Context Protocol | `runtime/context/context.md` | ✅（下游 skill 读 context.json） |
 | 能力注册 | `runtime/registry/capabilities.yaml` | ✅（定义 produces/consumes） |
 | Workflow 模板 | `runtime/registry/workflow-library.yaml` | 🟢（Pipeline 模式，用户是 Dispatcher） |

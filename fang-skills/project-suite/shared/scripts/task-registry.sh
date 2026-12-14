@@ -67,10 +67,10 @@ write_meta() { # <meta-file> <task_id> <goal> <skill>
   node -e '
     const fs=require("fs");
     const [file,id,goal,skill,now]=process.argv.slice(1);
-    // 不再写 skills[]：它没有消费者（执行历史以 timeline 为准），只为维护它引入
-    // 读改写竞争不值得。schema 保留该字段用于读取历史任务。
+    // 不再写 skills[] / artifacts：两者都无消费者，只为维护它们引入
+    // 读改写竞争不值得。schema 保留字段用于读取历史任务；产物按 task_id 命名约定定位。
     const meta={schemaVersion:"1.0.0",task_id:id,goal:goal,status:"active",
-      originating_skill:skill||null,artifacts:{},
+      originating_skill:skill||null,
       created_at:now,updated_at:now};
     fs.writeFileSync(file, JSON.stringify(meta,null,2)+"\n");
   ' "$1" "$2" "$3" "$4" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
