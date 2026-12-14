@@ -56,3 +56,14 @@ project-suite 的核心竞争力是：
 ### 未来触发重新考虑的条件
 - 外部 provider 不可用且 symbol 级查询成为硬需求
 - 出现轻量、易维护的 symbol 索引方案（非完整 compiler）
+
+## 后续验证（2026-12-14）
+
+Graphify 0.9.130 POC（证据由 `project-suite-eval` 仓的 `graphify-poc` / `graphify-poc-real-project` 记录）：
+
+- 合成 Vue 2.7 + Java 8 fixture：39 nodes / 52 edges，9 pass / 1 partial / 0 fail / 0 unsupported；
+- 真实畅行源码只读副本：15,999 nodes / 53,756 edges（Vue 6,078 / Java 7,054），7/7 pass，recall 1.0，precision 0.935；
+- 已知缺口：Vue `@/` 别名 import 与组件传递 import 未解析（生成 `ref_*` 占位符）；
+- 结论：Graphify 是**可行的外部 symbol provider**（callers / references / symbol-impact），
+  与模块级 `graph.json` 互补，**不替代**它。本 ADR 的决策不变；是否接入需另做 provider adapter 决策，
+  且不得设为硬依赖。

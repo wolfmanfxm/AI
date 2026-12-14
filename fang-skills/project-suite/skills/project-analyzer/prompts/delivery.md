@@ -40,12 +40,13 @@ rsync -av --exclude='proposals/' --exclude='reports/REVIEW-*' \
 
 ### 4. Knowledge Promotion（promotion: personal — Reviewer 确认）
 
-`promotion: personal` 的 candidates → 展示给 Reviewer，确认后复制到 `{vaultPath}/Knowledge/`：
+`promotion: personal` 的 candidates + `promotion-review.yaml` 中 `instincts` 的评分 → 展示给 Reviewer，确认后复制到 `{vaultPath}/Knowledge/`：
 
 ```
 展示: "以下知识具有跨项目价值，是否 Promotion？"
   1. pattern.form-schema-validation (confidence: 0.85)
   2. playbook.microservice-migration (confidence: 0.78)
+  3. instinct.form-wrapper (composite: 0.91, source: candidates/instincts.yaml)
 
 用户确认 → rsync 到 Vault/Knowledge/
 ```
@@ -132,7 +133,7 @@ Exit 0 → 继续。**Exit 1 → 不可声明 `status: completed`**，回到步�
 - **项目入口门禁 Exit 0**（`claude-md-report.md` 无违约项）
 - Project Sync 完成（promotion: project）
 - Task Artifacts 已归档（promotion: none）
-- Knowledge Promotion candidates 已展示（promotion: personal）
+- Knowledge Promotion candidates + instincts 已展示（promotion: personal）
 - manifest.status = completed
 - 根 `analysis-config.json` 已合并（有备份）
 - `runtime-run.sh finish` 已执行：timeline 恰好新增一行、锁已释放

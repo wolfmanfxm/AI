@@ -19,7 +19,28 @@
 - ✅ 边界（null / undefined / 空数组 / 空字符串 / 超长输入）
 - ✅ 异常（网络错误 / timeout / 权限不足 / 数据格式错误）
 
-### 4. 尝试执行
+### 4. 变更文件证据登记（契约，非阻断）
+
+逐条为 Discovery 确定的变更文件登记证据，写入 `TEST-REPORT-<task_id>.md`：
+
+| 变更文件 | 对应 AC | 登记的证据（测试/命令） | 结果 |
+|---------|---------|----------------------|------|
+| `src/api/order/service.js` | AC-01 | `order.service.test.ts` | PASS |
+| `src/views/order/List.vue` | AC-02 | `List.spec.ts` | PASS |
+| `vite.config.ts` | — | `npm run build` | PASS |
+| `src/utils/helper.js` | — | — | **UNTESTED** |
+
+规则：
+
+- 这是**登记契约**：只要求每个变更文件出现在表中并有证据或 `UNTESTED`；**不要求为了登记而新增测试**。
+- **源代码文件**：登记已有测试/命令；没有就登记 `UNTESTED` + 原因。
+- **测试文件**：本次新增/修改的测试文件本身就是证据。
+- **配置 / Schema**：登记 validator、build、typecheck、lint。
+- **文档**：登记链接检查、构建或人工核对。
+- **未登记**：标 `[REPORT GAP]`；不阻断交付。
+- **不评价覆盖率**；AC 全部通过不等于每个变更文件都已登记证据。
+
+### 5. 尝试执行
 - `npx vitest run <test-file>` 或等价命令
 - 语法/配置错误 → 修正（最多 2 次）
 - 断言失败 → **不修改被测代码**，先判失败性质（见下），再记录
@@ -41,6 +62,7 @@
 - 所有测试文件写入
 - 执行结果已记录（通过/失败/跳过）
 - 覆盖率数据已采集
+- 「变更文件证据登记」表已写入 TEST-REPORT；未登记文件标 `[REPORT GAP]` / `UNTESTED`（**登记缺口不阻断交付**）
 
 ## Failure
 

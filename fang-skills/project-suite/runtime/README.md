@@ -33,4 +33,5 @@
 | 新增能力类型 | [capabilities.yaml](registry/capabilities.yaml) → [capability-routing.yaml](registry/capability-routing.yaml) |
 | 新增 Extractor | [extractor-registry.yaml](registry/extractor-registry.yaml) |
 | 查询项目知识 | [graph-query.md](contracts/graph-query.md) → [knowledge-resolver.md](knowledge-resolver.md) |
+| 可选 symbol provider（Graphify，只读） | [tool-adapters/graphify-provider.md](tool-adapters/graphify-provider.md) |
 | 理解整体架构 | [orchestration.md](protocols/orchestration.md) → [scheduler.md](mechanisms/scheduler.md) |

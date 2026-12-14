@@ -59,6 +59,17 @@
 
 🔴 CHECKPOINT — 展示代码摘要（文件清单+关键片段），用户确认后写入
 
+### 6. 记录变更文件（下游追溯输入）
+
+代码写入后，写 `runtime/tasks/<task_id>/manifest-project-generator.json` 的 `extends.changedFiles`：
+
+- 本次新建/修改/删除的**仓库相对路径**（按写入顺序，去重）
+- 同时写 `extends.changeSummary`（一句话）
+- 与完成报告的 `## Changed Files` 表保持一致
+
+> 这是 Tester 做变更文件证据登记的输入。不写 → Tester 只能靠 `git diff --name-only` 兜底，
+> 无法区分「本次变更」与「工作区既有改动」。schema 见 [manifest.schema.json](../../../shared/schemas/manifest.schema.json) 的 `extends.changedFiles`。
+
 ## Decision Record
 
 ```yaml
@@ -81,6 +92,7 @@ decisions:
 - 自检清单全部通过
 - confidence 已计算
 - Reasoning Report 已生成
+- `manifest.extends.changedFiles` 已写入（与完成报告 `## Changed Files` 一致）
 
 ## Failure
 

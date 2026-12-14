@@ -1,6 +1,6 @@
 # Instinct Extractor
 
-> Phase 6.5 — Classifier 之后、Delivery 之前。
+> Phase 7 — Classifier 之后、Promotion Review 之前。
 > 从跨项目 personal_candidates 中提炼 Instinct（Always/Prefer/Avoid/Never）。
 
 ## 什么是 Instinct
@@ -25,10 +25,10 @@ for each personal_candidate:
   4. 出现 = 1 次 → 保留为 personal_candidate，等下次验证
 ```
 
-## 输出：instincts.yaml
+## 输出：candidates/instincts.yaml
 
 ```yaml
-# .project-knowledge/instincts.yaml
+# .project-knowledge/candidates/instincts.yaml
 extracted_at: "2026-08-05T10:00:00Z"
 
 instincts:
@@ -73,11 +73,16 @@ instincts:
 
 ## Integration
 
-Phase 6 (Classifier) → Phase 6.5 (Instinct Extraction) → Delivery
+Phase 6 (Classifier) → Phase 7 (Instinct Extraction) → Phase 8 (Promotion Review) → Delivery
 
-Delivery 读取 `instincts.yaml`：
-- `promotion_ready: true` → Reviewer 确认 → Promotion 到 Knowledge Vault
+Promotion Reviewer 读取 `candidates/instincts.yaml`（唯一消费者）：
+- 与 `classification-report.yaml` 的 personal_candidates 一并评分
+- `promotion_ready: true` → 评分 + 人工确认 → Promotion 到 Knowledge Vault
 - `promotion_ready: false` → 保留为 personal_candidate，等待更多项目验证
+
+> ⚠️ Generator **不读**本产物。Generator 的唯一知识入口仍是 `context-package.json`（Resolver 是唯一检索入口）。
+> `candidates/` 在 `knowledge-directories.yaml` 中声明为 `indexed_by_compiler: false, human_readable: true`；
+> 本文件是人工/晋升暂存，不进 knowledge-index。
 
 ---
 
@@ -87,7 +92,7 @@ Delivery 读取 `instincts.yaml`：
 
 | 产出 | 范围 | 性质 | 去向 |
 |------|------|------|------|
-| `instincts.yaml` | 跨项目 | 反复出现的规律（价值判断） | Promotion → Knowledge Vault |
+| `candidates/instincts.yaml` | 跨项目 | 反复出现的规律（价值判断） | Promotion Reviewer 评分 → 人工确认 → Knowledge Vault |
 | `recommendations/` | 单项目 | 本项目现状 → 应然建议 | 留 `.project-knowledge/`，供本项目 generator/planner 消费 |
 
 ### 生成逻辑

@@ -1,7 +1,15 @@
-# Instinct Registry v1.0
+# Archived design draft — NOT an active registry, NOT a runtime input.
 #
-# 跨项目提炼的 Always/Prefer/Avoid/Never 原则。
-# Generator 直接 Query 此文件，而非扫描 .md。
+# 原位置：runtime/registry/instincts.yaml（2026-12-14 移出活跃路径）。
+# 状态：P3 roadmap 设想，未实现，且**没有运行时消费者**。
+#
+# 历史假设（未落地）：Generator 直接 Query 一个 Instinct Registry，而非扫描 .md。
+# 实际架构是 Resolver 单一入口：Generator 只读 context-package.json。
+# 当前 Instinct 的落点是 .project-knowledge/candidates/instincts.yaml，
+# 由 Promotion Reviewer 评分、人工确认后晋升 Vault——不注入 Generator。
+# 详见 docs/decisions/ADR-007-instinct-staging-not-runtime-registry.md。
+#
+# 本文件仅保留设计形态供未来 P3 参考；不得被任何 skill / prompt / script 引用。
 
 version: "1.0.0"
 

@@ -1,0 +1,27 @@
+{
+  "_note": "Self-test graph for shared/scripts/graphify-provider.mjs. Synthetic; not Graphify output.",
+  "nodes": [
+    { "id": "file-format", "label": "src/utils/format.js", "source_file": "src/utils/format.js", "file_type": "code" },
+    { "id": "fn-formatPrice", "label": "formatPrice()", "source_file": "src/utils/format.js", "source_location": "L3", "file_type": "code", "_callable": true },
+    { "id": "fn-priceText", "label": "priceText()", "source_file": "src/components/OrderTable.vue", "source_location": "L13", "file_type": "code", "_callable": true },
+    { "id": "file-api", "label": "src/api/order.js", "source_file": "src/api/order.js", "file_type": "code" },
+    { "id": "fn-getOrderList", "label": "getOrderList()", "source_file": "src/api/order.js", "source_location": "L5", "file_type": "code", "_callable": true },
+    { "id": "fn-load", "label": "load()", "source_file": "src/views/OrderList.vue", "source_location": "L21", "file_type": "code", "_callable": true },
+    { "id": "ref_components", "label": "ref_components", "file_type": "code" },
+    { "id": "file-alias-only", "label": "src/alias-only.vue", "source_file": "src/alias-only.vue", "file_type": "code" },
+    { "id": "file-repo", "label": "src/repositories/OrderRepository.java", "source_file": "src/repositories/OrderRepository.java", "file_type": "code" },
+    { "id": "fn-findById", "label": ".findById()", "source_file": "src/repositories/OrderRepository.java", "source_location": "L7", "file_type": "code", "_callable": true },
+    { "id": "file-service", "label": "src/services/OrderService.java", "source_file": "src/services/OrderService.java", "file_type": "code" },
+    { "id": "fn-getOrder", "label": ".getOrder()", "source_file": "src/services/OrderService.java", "source_location": "L13", "file_type": "code", "_callable": true }
+  ],
+  "links": [
+    { "source": "file-format", "target": "fn-formatPrice", "relation": "contains", "confidence": "EXTRACTED" },
+    { "source": "fn-priceText", "target": "fn-formatPrice", "relation": "calls", "confidence": "EXTRACTED" },
+    { "source": "file-api", "target": "fn-getOrderList", "relation": "contains", "confidence": "EXTRACTED" },
+    { "source": "fn-load", "target": "fn-getOrderList", "relation": "calls", "confidence": "EXTRACTED" },
+    { "source": "file-api", "target": "ref_components", "relation": "imports_from", "confidence": "EXTRACTED" },
+    { "source": "file-repo", "target": "fn-findById", "relation": "contains", "confidence": "EXTRACTED" },
+    { "source": "fn-getOrder", "target": "fn-findById", "relation": "calls", "confidence": "EXTRACTED" },
+    { "source": "file-service", "target": "fn-getOrder", "relation": "contains", "confidence": "EXTRACTED" }
+  ]
+}

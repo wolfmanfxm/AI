@@ -96,7 +96,7 @@ sources:
 ├── decisions/                   # 决策记录（入 index；文件必需 constraint:）
 ├── proposals/                   # 任务规划产物（PLAN-*.md，project-planner 产出）
 ├── reports/                     # 任务产物（REVIEW / TEST-REPORT / REFACTOR / CHANGELOG / RELEASE-CHECKLIST）
-├── candidates/                  # 候选暂存（accepted/ rejected/）
+├── candidates/                  # 候选暂存（accepted/ rejected/ + instincts.yaml）
 │
 ├── rules/                       # 人工
 ├── experience/                  # 人工

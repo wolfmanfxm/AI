@@ -13,6 +13,22 @@
 | T-001 列表页 | 2d | 1d | <统一表格> 直接复用 |
 ```
 
+## Changed Files（下游追溯输入）
+
+列出本次新建/修改/删除的全部仓库相对路径，并同步写入
+`runtime/tasks/<task_id>/manifest-project-generator.json` 的 `extends.changedFiles`：
+
+```markdown
+| 文件 | 动作 | 对应 PLAN 任务 |
+|------|------|---------------|
+| src/views/order/List.vue | 新建 | T-001 |
+| src/api/order/service.js | 修改 | T-001 |
+| src/router/index.js | 修改 | T-000 |
+```
+
+> Tester 用它做变更文件证据登记（登记契约，不评价覆盖率、不阻断交付）。只列**本次变更**，不要把工作区里既有改动算进来；
+> 表格与 manifest 必须一致。
+
 ## Knowledge Used（知识评分反馈）
 
 记录本次使用了哪些 Accepted 知识，以及采用效果：

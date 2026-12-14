@@ -103,7 +103,7 @@ Agent 协调规则：禁止提前返回 → 全部完成后一次性写入 → �
 | Phase 4→5 | `.md` 知识产出已写入；`graph.json` 已从 `context.json.modules` + import 扫描全量重建并过结构契约 | 补跑 Knowledge Builder / Post Processing |
 | Phase 5→6 | `index.md` 已更新 + 所有 `[[link]]` 目标可达 | 补跑 INDEX Generator |
 | Phase 6→7 | `classification-report.yaml` 存在 + 所有 knowledge object 已分类 | 补跑 Classifier |
-| Phase 7→8 | `instincts.yaml` 存在 + personal_candidates 已提炼 | 补跑 Instinct Extractor |
+| Phase 7→8 | `candidates/instincts.yaml` 存在 + personal_candidates 已提炼 | 补跑 Instinct Extractor |
 | Phase 8→Exit | `promotion-review.yaml` 存在 + all candidates scored | 补跑 Promotion Reviewer |
 
 **禁止提前退出**：全部 Phase 完成前不可进入 Delivery。每个 Phase 完成后 → 写入 session snapshot → 下一 Phase。Context 爆炸时下次 session 从 snapshot 继续，不重来。

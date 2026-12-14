@@ -1,7 +1,16 @@
 # Promotion Reviewer Agent
 
-> Phase 7.5 — Instinct Extraction 之后、Delivery 之前。
-> 自动评分 personal_candidates → Promote/Keep/Reject。人工只 Review 边界案例。
+> Phase 8 — Instinct Extraction 之后、Delivery 之前。
+> 自动评分 personal_candidates + Instinct → Promote/Keep/Reject。人工只 Review 边界案例。
+
+## 输入
+
+| 来源 | 内容 | 必需 |
+|------|------|------|
+| `classification-report.yaml` | `personal_candidates` | 是 |
+| `candidates/instincts.yaml` | Instinct Extractor 提炼的跨项目 Instinct | 否（存在即评分） |
+
+> Instinct 的唯一消费者是本 Reviewer。Generator 不读 `candidates/instincts.yaml`——Generator 的知识入口只有 `context-package.json`（见 [ADR-007](../../../docs/decisions/ADR-007-instinct-staging-not-runtime-registry.md)）。
 
 ## 评分维度
 
@@ -55,11 +64,24 @@ scores:
     recommendation: reject
     reason: "legacy-specific, high coupling, low reusability"
 
+# 若 candidates/instincts.yaml 存在，一并评分（同一四档 recommendation，不新增档位）
+instincts:
+  - id: instinct.form-wrapper
+    source: candidates/instincts.yaml
+    cross_project: 0.87
+    reusability: 0.93
+    framework_coupling: 0.18
+    evidence_strength: 0.95
+    composite: 0.91
+    recommendation: auto_promote   # 与 candidate 同规则：auto_promote 也仍需人工确认
+    reason: "≥2 projects, high reusability, low framework coupling"
+
 summary:
-  auto_promote: 1
+  auto_promote: 1        # 仅 candidate 桶
   promote_candidate: 0
   keep_project: 1
   reject: 1
+  instincts_scored: 1    # instinct 单独计数，不混入 candidate 统计
 ```
 
 ## 人工 Review 边界
@@ -77,3 +99,6 @@ Candidate → Background Reviewer 评分 → Promote/Keep/Reject 建议 → [人
 ```
 
 Background 只产建议（auto-score/auto-classify/auto-suggest），Personal promotion 的最终动作是 human confirmation。
+
+> **Instinct 与 candidate 同规则**：`candidates/instincts.yaml` 的评分只是建议，人工确认后才写入 Vault；
+> 未确认的 Instinct 保留为个人候选，**不得**变成 `rules/` 或任何执行约束。

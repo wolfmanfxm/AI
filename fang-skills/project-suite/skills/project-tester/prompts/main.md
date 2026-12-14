@@ -13,6 +13,7 @@
 
 ## 前置要求
 
+0. 解析变更文件清单（上游 manifest 的 `extends.changedFiles` → `git diff --name-only` → 用户提供）
 1. 检测测试框架（读 package.json）
 2. 读 1-2 个现有测试文件了解风格
 3. Mock 策略参考 [mock-strategy](../references/mock-strategy.md)

@@ -98,6 +98,20 @@ adapters:
       resolve: { tool: Bash, command: knowledge-resolver.sh, description: "分桶+hydrate → context-package.json" }
       scan: { tool: Bash, command: knowledge-scan.sh, description: "知识质量扫描（broken-links/duplicates/evidence）" }
 
+  graph:
+    description: 图查询（module/file 必选；symbol provider 可选、只读）
+    # optional 不参与 primary/fallback 自动降级；只有显式 @adapter:graph.symbol_* 调用才使用。
+    providers:
+      primary: bash       # jq graph.json（module/file）
+      optional: graphify  # shared/scripts/graphify-provider.mjs；未配置时 symbol 能力为 unsupported
+    operations:
+      module_query: { tool: Bash, command: jq, description: "module/file 查询（见 runtime/contracts/graph-query.md）" }
+      symbol_callers: { tool: Bash, command: "node shared/scripts/graphify-provider.mjs callers", optional: true, description: "可选 Graphify provider；只读，不解析 Vue 别名" }
+      symbol_references: { tool: Bash, command: "node shared/scripts/graphify-provider.mjs references", optional: true, description: "可选 Graphify provider；只读" }
+      symbol_impact: { tool: Bash, command: "node shared/scripts/graphify-provider.mjs impact", optional: true, description: "可选 Graphify provider；Vue 别名 import 显式标 partial/unsupported" }
+    degradation:
+      optional_provider_missing: "返回 { supported:false, reason:'provider-not-configured' }；不阻断 module_query"
+
 # Skill 调用方式
 #
 # 不直接调用: Bash("grep -r 'pattern' src/")

@@ -20,6 +20,7 @@ description: >
 2. **使用项目组件** — 查组件知识（Context Resolver 按 query 注入），不重复造轮子。先走 [Reuse Ladder](../../shared/primitives/reuse-check.md)：需求已覆盖 → 零改动
 3. **完整性** — loading、empty、error 全状态覆盖
 4. **增量修改** — 已存在文件先 Read 再 Edit，不 overwrite
+5. **交付可追溯** — 写完代码把本次变更文件写入 `manifest.extends.changedFiles`，供 Tester 做变更文件证据登记
 
 ## 前置条件
 

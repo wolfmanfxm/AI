@@ -145,7 +145,7 @@ Persistent knowledge → Promotion（值得跨项目才晋升）
 
 ### P3 — Knowledge Automation
 
-- [ ] Instinct Registry
+- [ ] Instinct Registry — 未实现。当前 Instinct 只作为 `candidates/instincts.yaml` 的晋升暂存（Promotion Reviewer 评分 + 人工确认 → Vault），**不建立运行时 Registry**；见 [ADR-007](decisions/ADR-007-instinct-staging-not-runtime-registry.md)
 
 > 已完成：Complexity Gate 三路径、depth_profiles 统一、知识缺口入口、prompt 瘦身、Convergence 统一协议（Decision Protocol）。
 

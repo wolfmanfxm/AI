@@ -266,3 +266,28 @@ project-suite **不实现** symbol 级静态分析（AST/type resolution/call gr
 | Symbol Graph | CodeGraph（外部） | symbols/calls/references/impact |
 
 `graph.json` 是 Module Graph 的 portable artifact，**不是** CodeGraph 数据库。两者概念分离。
+
+### 可选 Provider：Graphify（只读 adapter）
+
+Graphify 0.9.x 的 `graphify-out/graph.json` 可以作为 **symbol provider** 的候选实现。
+Suite 不把它设成依赖；adapter 独立、只读、可选：
+
+```bash
+node shared/scripts/graphify-provider.mjs callers    --graph <graphify-out/graph.json> --symbol <name>
+node shared/scripts/graphify-provider.mjs references --graph <graphify-out/graph.json> --symbol <name>
+node shared/scripts/graphify-provider.mjs impact     --graph <graphify-out/graph.json> --target <file-or-symbol> --depth 2
+```
+
+| 能力 | 状态 |
+|------|------|
+| `callers` / `references` / `symbol-impact` | ✅ supported |
+| `file-impact`（Java / 相对 import） | ✅ supported |
+| `file-impact`（Vue `@/` 别名 import） | ⚠️ partial / unsupported；**不自行解析别名** |
+| `module-impact` | ❌ 用 `graph.json`，Graphify 没有 module 层 |
+
+契约、JSON 输出、Vue 别名策略与非目标见
+[tool-adapters/graphify-provider.md](../tool-adapters/graphify-provider.md)；
+自检：`bash shared/scripts/check-graphify-provider.sh`。
+
+> 接入状态：**未接入任何 Skill 的默认路径**。是否接线由 provider adapter 决策决定；
+> 无论是否接入，`graph.json` 始终是 module SSOT。
