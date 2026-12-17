@@ -153,20 +153,24 @@ function ownerName (node) {
   return node.label
 }
 
+// Positive relation whitelists verified against real Graphify 0.9.130 output
+// (relations emitted: contains / method / references / calls / imports_from / indirect_call).
+// Empty or unknown relations are NOT trusted as deterministic call/reference/impact chains.
+const CALL_RELATIONS = /^(calls|indirect_call)$/i
+const REFERENCE_RELATIONS = /^(references|imports|imports_from)$/i
+
 function isCallLike (relation) {
-  if (!relation) return true
-  return /call|invoke|uses|dispatch/i.test(relation)
+  return !!relation && CALL_RELATIONS.test(relation)
 }
 
+// Only reference-like edges count here: `calls` / `indirect_call` are call edges,
+// NOT references — do not turn this back into a deny-list.
 function isReferenceLike (relation) {
-  if (!relation) return true
-  return !/^(contains|method|defines)$/i.test(relation)
+  return !!relation && REFERENCE_RELATIONS.test(relation)
 }
 
 function isImpactLike (relation) {
-  if (!relation) return true
-  return /call|reference|import|invoke|uses|depend/i.test(relation) &&
-    !/^(contains|method|defines)$/i.test(relation)
+  return isCallLike(relation) || isReferenceLike(relation)
 }
 
 function isFrontendFile (file) {
@@ -308,8 +312,6 @@ function capabilities () {
   return {
     capabilities: {
       supported: {
-        symbol_search: true,
-        symbol_definition: true,
         callers: true,
         references: true,
         symbol_impact: true

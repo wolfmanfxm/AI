@@ -19,7 +19,7 @@ After:   Task → 按 type 分桶 → 全量 constraints + Top-K knowledge/guida
 |----|------|-------------|---------|
 | **constraints** | rules + project-scope decisions（恒全量） | blocking | 必须遵守，违反即错 |
 | **knowledge** | patterns / components / api | recommended | 用于实现（REUSE） |
-| **guidance** | experience / playbooks / task-scope decisions | advisory | 参考，非强制 |
+| **guidance** | experience / playbooks / task-scope decisions | advisory | 参考，非强制；task-scope decisions 中 `ARCHITECTURE-*` 按当前 `taskId` 过滤（其他 Task 的留给 History Recall） |
 
 ## 输出（`runtime/tasks/<task_id>/context-package.json`）
 

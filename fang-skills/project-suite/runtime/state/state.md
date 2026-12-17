@@ -30,10 +30,18 @@
 | 未决事项 | PLAN 的 `## Pending Decisions` | 任何依赖该决策的阶段 | 不得当作已确认决策；需用户拍板 |
 | 用户反馈 / 发现 | 有 Planner：PLAN `# Context` / `## Pending Decisions`；无 Planner：任务级产物（报告 / discovery 草稿）的显式段落；都没有时写入当前 Skill snapshot 并在收尾报告标注「仅本 Skill 可读」 | 影响后续执行时 | 不得只留在对话里；跨 Skill 场景是**已知缺口**（待真实用例再补） |
 | 执行进度 | `.sessions/<task_id>/<skill>/state.json` | Resume / 中断恢复 | 按 task_id × skill 隔离，不跨 Skill 推算 |
-| 项目知识 | `context-package.json`（Resolver 产出） | 需要项目约束 / 模式时 | 唯一检索入口；不直读知识目录 |
+| 项目知识 | `context-package.json`（Resolver 产出） | 需要项目约束 / 模式时 | 正常读取路径的唯一检索入口；缺失时仅允许执行 Skill 已明确声明的 Fallback（见下方 Fallback 规则），并标 `⚠️ DEGRADED`；不得默认直读知识目录 |
 | 历史决策 | `.project-knowledge/decisions/`（ADR / `ARCHITECTURE-<task_id>.md`） | 做相关架构决策时 | 经 Compiler 索引；人工维护 |
 | 以前的工作 | `state.json` 的 `history[]` + `proposals/` `reports/` 下带 `<task_id>` 的文件 | 仅 History Recall 触发时 | `timeline.jsonl` 只补耗时/成本，不作主索引 |
 | 跨项目经验 | Knowledge Vault | 晋升 / 复用跨项目模式时 | 经 Promotion Reviewer + 人工确认 |
+
+**Fallback 规则（Knowledge Context unavailable）**：
+- `context-package.json` 是项目知识的正常读取路径；只有该文件缺失/不可读时，才允许执行 Skill 中**已明确声明**的降级直读。
+- 降级时必须保持原分桶语义（decision 的 scope 判定沿用 Compiler 同序：frontmatter `scope:` 优先；未写时文件名以 `ARCHITECTURE-` 开头判 task、其余判 project）：
+  - **blocking** = `rules/` 全部 + `decisions/` 中 scope=project 的文件；
+  - **advisory** = `experience/`、`playbooks/` + scope=task 的 decisions；不得升级为硬约束，不得覆盖当前用户要求；
+  - **当前任务范围**：task-scope decisions 只读当前 Task 的 `decisions/ARCHITECTURE-<task_id>.md`（普通任务不扫全目录）；其他 Task 的 Architecture 只在 History Recall 触发时读取。
+- 降级必须在收尾报告标注 `⚠️ DEGRADED`（Knowledge Context unavailable），不得静默退回「正常路径」。
 
 ## 核心理念
 
@@ -185,7 +193,7 @@ Skill
    - knowledge.json → 了解可用知识及其可信状态
 
 2. 执行:
-   - 读需要的 artifacts（PLAN.md / ARCHITECTURE.md / code）
+   - 读需要的 artifacts（PLAN-<task_id>.md / ARCHITECTURE-<task_id>.md / code）
    - 执行本 Skill 的职责
 
 3. 状态写入边界（固定）:
@@ -216,5 +224,5 @@ Skill
 | TEST-REPORT | `reports/TEST-REPORT-<task_id>.md` |
 | REFACTOR | `reports/REFACTOR-<task_id>.md` |
 
-> 需要额外区分同一任务内的多份报告时，用 `<TYPE>-<task_id>-<topic>.md`。
+> 需要额外区分同一任务内的多份报告时，用 `<TYPE>-<task_id>-<topic>.md`（History Recall 按 `<TYPE>-<task_id>*.md` 前缀匹配，兼容历史 `-<topic>` 后缀）。`ARCHITECTURE-<task_id>.md` 与 `REVIEW-<task_id>.md` 一任务一份：多个 ADR 决策 / 多次审查结论写入同一文件。
 > 项目级知识（architecture/ components/ api/ patterns/）**不带** task_id——它们描述项目，不描述任务。

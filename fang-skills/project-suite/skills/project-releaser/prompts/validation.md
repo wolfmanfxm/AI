@@ -16,7 +16,7 @@
 
 **触发条件**：全链路有 confidence<70 的环节
 
-**方法**：spawn 独立 agent，仅读 CHANGELOG + state.json + REVIEW.md（不含对话上下文），复审：
+**方法**：spawn 独立 agent，仅读 CHANGELOG + state.json + REVIEW-<task_id>.md（不含对话上下文），复审：
 1. 风险评估 — 低置信度环节的实际风险
 2. Changelog 完整性 — 是否有遗漏的 breaking change
 3. 回滚方案可行性 — 回滚命令是否具体可执行

@@ -19,16 +19,16 @@
 
 **触发条件**：全量规划（Scope >3 个模块）或 confidence < 70
 
-**方法**：spawn 独立 agent，仅读 PLAN.md + context.json（不含对话上下文），检查：
+**方法**：spawn 独立 agent，仅读 PLAN-<task_id>.md + context.json（不含对话上下文），检查：
 1. 逻辑一致性 — 各 Section 间有无矛盾
-2. 遗漏 — PLAN.md 声称要做的和 AC 描述的是否对应
+2. 遗漏 — PLAN-<task_id>.md 声称要做的和 AC 描述的是否对应
 3. 依赖完整性 — 是否遗漏了隐性依赖
 
 → [qa-pattern](../../../workflow-protocol/references/qa-pattern.md)
 
 ## Output
 
-`validation-report.md`（同格式）+ 若 confidence ≥ 40 → 写入完整 PLAN.md + `context-package.json`
+`validation-report.md`（同格式）+ 若 confidence ≥ 40 → 写入完整 PLAN-<task_id>.md + `context-package.json`
 
 ## Exit
 

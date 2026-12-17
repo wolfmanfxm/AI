@@ -12,7 +12,7 @@
 | V4 | 无篡改源码 | 测试文件不含被测源码的修改 | 回滚修改 |
 | V5 | 覆盖率可度量 | 有明确的覆盖率基线或对比 | 标注"⚠️ 无基线" |
 | V6 | 失败性质已分类 | 每条失败标了 `[RED 证据]` / `[潜在Bug]` / 环境错误；`[RED 证据]` 对应到具体 AC | 补分类；环境错误不得计入失败 |
-| V7 | 变更文件证据登记（**登记契约，非阻断**） | 每个变更源文件（测试文件除外）在 TEST-REPORT 的「变更文件 → 证据」登记表中出现：有测试/命令证据，或 `UNTESTED` + 原因。**不要求为登记而新增测试**；配置/Schema/文档可登记 validator/build/lint。 | 在 TEST-REPORT 标 `[REPORT GAP]` + 列出未登记文件；**不阻断交付**；不评价覆盖率 |
+| V7 | 变更文件证据登记（**登记契约，非阻断**） | 每个非测试变更文件必须出现在 TEST-REPORT 的「变更文件 → 证据」登记表中：有测试/命令证据，或 `UNTESTED` + 原因（测试文件本身可作为证据登记）。**不要求为登记而新增测试**；配置/Schema/文档可登记 validator/build/lint。 | 未出现在登记表中的文件在 TEST-REPORT 标 `[REPORT GAP]` + 列出未登记文件；已登记但无证据的标 `UNTESTED` + 原因；**不阻断交付**；不评价覆盖率 |
 
 > **V7 是「变更文件证据登记契约」，不是覆盖率机制，也不是阻断门禁。**
 > 它只要求报告如实登记每个变更文件的证据或 `UNTESTED`；不要求新增测试，不改变 V1–V6 的判定，
@@ -38,10 +38,8 @@
 
 > 依据 `skill.yaml` 的 `verification: { mode: direct-verify }` → 见
 > [workflow-protocol · Verification Contract](../../../workflow-protocol/SKILL.md)。
-> ⚠️ 上方 `## Checks` 表与本 skill 的 `verifier.md` 检查项**当前内容高度重叠**——两份必须同步改，
-> 尚未收敛为单一来源（见 roadmap 已知缺口）。
 
 ## Exit
 
-无 CRITICAL 发现（V1–V6：所有 AC 已覆盖，测试可执行，未篡改源码）；V7 证据登记表已产出，
-未登记的变更文件在 TEST-REPORT 标 `[REPORT GAP]` + `UNTESTED`（**登记缺口不阻断交付**）。
+无 CRITICAL 发现（V1–V6：所有 AC 已覆盖，测试可执行，未篡改源码）；V7 证据登记表已产出：
+未出现在登记表中的变更文件在 TEST-REPORT 标 `[REPORT GAP]`；已登记但无证据的标 `UNTESTED` + 原因（**登记缺口不阻断交付**）。

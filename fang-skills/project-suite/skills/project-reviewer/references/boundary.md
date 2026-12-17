@@ -5,10 +5,10 @@
 | ✅ 本阶段职责 | ❌ 禁止操作 |
 |-------------|-----------|
 | 五轴审查代码变更 | 直接修改代码（只记录+建议，由 generator 修复） |
-| 输出 REVIEW.md（分级+file:line+建议） | 做需求拆解（那是 planner 的职责） |
+| 输出 REVIEW-<task_id>.md（分级+file:line+建议） | 做需求拆解（那是 planner 的职责） |
 | 发现 BLOCKER → 明确阻断理由 | 生成新功能代码（那是 generator 的职责） |
 
-**用户要求"帮我修"时**：引导执行 `/project-generator`，将 REVIEW.md 建议作为输入。
+**用户要求"帮我修"时**：引导执行 `/project-generator`，将 REVIEW-<task_id>.md 建议作为输入。
 
 ## 反例黑名单
 
@@ -16,7 +16,7 @@
 |---|---------|-------------|-----------|
 | 1 | **发现问题后动手修改代码** | reviewer 的 diff 与 generator 的修复混在一起，无法追溯 | 只记录 file:line + 修复方案，修复由 generator 或人工执行 |
 | 2 | **没有 file:line 就报告问题** | 开发者找不到问题位置，审查结论无法验证 | 每个发现必须标注精确的 `file:line` 引用 |
-| 3 | **跳过 AC 对照直接审查** | 不知道需求是什么，审查变成主观代码风格评判 | 先读 PLAN.md `# Acceptance Criteria`，逐条验证 |
+| 3 | **跳过 AC 对照直接审查** | 不知道需求是什么，审查变成主观代码风格评判 | 先读 PLAN-<task_id>.md `# Acceptance Criteria`，逐条验证 |
 | 4 | **BLOCKER 无明确阻断理由** | 滥用最高级别导致审查失信 | 每个 🔴 BLOCKER 必须附：触发条件 + 生产影响 + 必须在合并前修复的理由 |
 | 5 | **仅给负面评价无 PRAISE** | 审查变成挑刺，团队抵触情绪积累 | 值得学习的代码用 🔵 PRAISE 标注，说明好在哪里 |
 | 6 | **跳过项目规范直接按通用标准审查** | 可能与项目约定冲突 | 先读 `.project-knowledge/patterns/` 确认编码规范 |

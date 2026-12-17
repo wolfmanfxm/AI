@@ -10,7 +10,7 @@
 
 > "我们项目要做文件导出（Excel/PDF），选什么库？团队主要用 Vue3+TS。"
 
-### 输出（ARCHITECTURE.md 摘要）
+### 输出（ARCHITECTURE-<task_id>.md 摘要）
 
 ```
 ADR-0003: 文件导出库选型

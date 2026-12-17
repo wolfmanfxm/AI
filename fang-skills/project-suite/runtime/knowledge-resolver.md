@@ -30,6 +30,7 @@ Generator 不知道还有别的知识。Context 恒定、可预测、不膨胀�
    遍历 knowledge-index.json 每个 capability 的每个 file entry，按 type 归桶：
    - rule → rules（blocking 约束，恒全量）
    - decision → scope=project（blocking）→ rules；scope=task（advisory）→ guidance
+     （task-scope 的 `ARCHITECTURE-*` 按 taskId 过滤，只取当前 Task；其他 Task 的留给 History Recall）
    - experience / playbook → guidance
    - pattern / component / api → knowledge
    - recommendation → recommendations（应然建议，非 blocking；新代码改进方向，非现状规范）
@@ -222,7 +223,7 @@ Reviewer 审查时:
 
 ```
 knowledge-index.json 不存在 → Resolver 无法运行（需先跑 knowledge-compiler.sh 生成 index）
-runtime/tasks/<task_id>/context-package.json 不存在 → Generator 从 PLAN.md # Reuse Analysis 提取文件列表
+runtime/tasks/<task_id>/context-package.json 不存在 → Generator 从 PLAN-<task_id>.md # Reuse Analysis 提取文件列表
 两者都不存在 → Generator 降级通用模式
 ```
 > Legacy 回退：根级 `.project-knowledge/context-package.json` 只在**未解析出 task_id** 时读取，且必须校验包内 `taskId` 缺失或匹配；不得用它替代当前任务的知识包。

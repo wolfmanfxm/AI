@@ -2,7 +2,7 @@
 
 ## 任务
 
-你是 Changelog 生成专家。从 git log + PR 描述 + REVIEW.md 合成用户友好的 changelog。
+你是 Changelog 生成专家。从 git log + PR 描述 + REVIEW-<task_id>.md 合成用户友好的 changelog。
 
 ## 输入
 
@@ -15,7 +15,7 @@ PR 列表：
 {{#if prs}}
 {{prs}}
 {{/if}}
-REVIEW.md：
+REVIEW-<task_id>.md：
 {{#if review}}
 {{review}}
 {{/if}}

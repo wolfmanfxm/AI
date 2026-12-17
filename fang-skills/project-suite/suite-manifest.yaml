@@ -4,7 +4,7 @@
 #
 # ⚠️ 权威层级（避免多头权威）：
 #   per-skill 数据 → skills/*/skill.yaml（唯一人工源）→ runtime/registry/*（生成）
-#   调度顺序       → runtime/config/scheduler.yaml（skill_order.decision_order / priority）
+#   排序参考       → runtime/config/scheduler.yaml（routing-reference 人读参考，非运行时调度入口；skill_order.decision_order / priority）
 #   编排           → runtime/registry/workflow-library.yaml + profiles.yaml
 #   门禁           → runtime/config/gates.yaml
 #   版本兼容       → compatibility.yaml

@@ -28,7 +28,7 @@ skills:
 
   project-architect:
     decisions:
-      min_coverage: 100         # 必须 100% resolve PLAN.md 的 Decision
+      min_coverage: 100         # 必须 100% resolve PLAN-<task_id>.md 的 Decision
 
   project-generator:
     knowledge:
@@ -50,7 +50,7 @@ skills:
 
   project-releaser:
     release:
-      require_review: true      # 必须 REVIEW.md 通过
+      require_review: true      # 必须 REVIEW-<task_id>.md 通过
       block_on_breaking_change: ask  # ask | block | warn
 
 # Gate 行为（用户始终有最终决策权）

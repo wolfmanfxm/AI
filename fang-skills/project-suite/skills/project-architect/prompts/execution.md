@@ -38,7 +38,7 @@
 
 每步 CHECKPOINT — 用户确认当前步骤后再进入下一步。
 
-🔴 CHECKPOINT — 展示 ARCHITECTURE.md 摘要（决策数 + 模块图 + API 概要）
+🔴 CHECKPOINT — 展示 ARCHITECTURE-<task_id>.md 摘要（决策数 + 模块图 + API 概要）
 
 ## Decision Record
 
@@ -81,4 +81,4 @@ decisions:
 | Condition | Action |
 |-----------|--------|
 | 对比矩阵分差 <10%（无明确最优） | 展示完整对比 + 权衡分析 → AskUserQuestion 让用户选择 |
-| PLAN.md `# Decision` 为空（无待 resolve 决策） | 自行识别架构决策点 → 标注 `⚠️ 自行识别决策点` |
+| PLAN-<task_id>.md `# Decision` 为空（无待 resolve 决策） | 自行识别架构决策点 → 标注 `⚠️ 自行识别决策点` |

@@ -4,7 +4,7 @@
 
 ## Plan vs Actual
 
-若 PLAN.md 存在，逐任务对比：
+若 PLAN-<task_id>.md 存在，逐任务对比：
 
 ```markdown
 | PLAN 任务 | 预估 | 实际 | 偏差说明 |

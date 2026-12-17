@@ -162,7 +162,7 @@ Generator:
    - findProducers(<当前组件>) → 了解依赖的上游（API/Store/其他组件）
    - findNode("api", <关键词>) → 找到已有 API，不重复创建
 3. 知识查询：context-package.json 的 pattern/constraints
-4. 将结构结果写入 PLAN.md > # Reuse Analysis
+4. 将结构结果写入 PLAN-<task_id>.md > # Reuse Analysis
 ```
 
 ### Reviewer — 审查前查询

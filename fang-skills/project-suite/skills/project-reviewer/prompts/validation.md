@@ -12,11 +12,11 @@
 | V2 | file:line 有效 | 每个发现标注的路径+行号对应文件存在 | 修正引用 |
 | V3 | AC 逐条对照 | AC 表逐条 ✅/❌/⚠️，无遗漏 | 补全遗漏 AC |
 | V4 | 分级合理 | BLOCKER 有明确阻断理由（不为空且不泛泛），无 LOW 误标 BLOCKER | 调整分级 |
-| V5 | Scope 边界 | 标注超出 PLAN.md `# Scope` 的变更项 | 补充 `[SCOPE CREEP]` |
+| V5 | Scope 边界 | 标注超出 PLAN-<task_id>.md `# Scope` 的变更项 | 补充 `[SCOPE CREEP]` |
 | V6 | 修复可操作 | 每个 finding 的修复建议具体可执行 | 标注 `[VAGUE]` |
 | V7 | Terminology Drift | 代码中同一概念是否用了多个词（Customer/CustomerInfo/Client 混用），对照 `.project-knowledge/architecture/glossary.md`；**页面/API 命名是否偏离其「产物 artifact」表的 `naming` 前缀**（「退款记录」用了泛化 RefundRecord 而非 glossary 的 `orderRefundRecord`） | 报 `Terminology Drift`，标注统一术语 |
-| V8 | Placement Correctness | **Plan 的 target 决议（module/domain/placement）与实际修改/新建路径是否一致**——Planner 判断正确但 Generator 未遵循时，最终落错目录（如 Plan target 是 `<目标模块>` 但代码落在 `<错误模块>`）。对照 PLAN.md 每个 Task 的「放置决议」字段 vs 实际 diff 文件路径 | 报 `Placement Mismatch`，标注 Plan target vs 实际路径，阻断（视为 BLOCKER，因为落错目录难回退） |
-| V9 | 独立 QA 触发判定 | 按 `## QA Agent` 的触发条件判定是否应跑；命中 → REVIEW.md 存在 `## Independent QA`、Phase A 未读 REVIEW.md 草稿、且由 `Agent`/`Task` 派生的独立执行者完成 | 补跑；无法派生 → 标 `[QA NOT INDEPENDENT: 同上下文替代]`；确实无法跑 → `[QA SKIPPED: 原因]`，不得静默跳过 |
+| V8 | Placement Correctness | **Plan 的 target 决议（module/domain/placement）与实际修改/新建路径是否一致**——Planner 判断正确但 Generator 未遵循时，最终落错目录（如 Plan target 是 `<目标模块>` 但代码落在 `<错误模块>`）。对照 PLAN-<task_id>.md 每个 Task 的「放置决议」字段 vs 实际 diff 文件路径 | 报 `Placement Mismatch`，标注 Plan target vs 实际路径，阻断（视为 BLOCKER，因为落错目录难回退） |
+| V9 | 独立 QA 触发判定 | 按 `## QA Agent` 的触发条件判定是否应跑；命中 → REVIEW-<task_id>.md 存在 `## Independent QA`、Phase A 未读 REVIEW-<task_id>.md 草稿、且由 `Agent`/`Task` 派生的独立执行者完成 | 补跑；无法派生 → 标 `[QA NOT INDEPENDENT: 同上下文替代]`；确实无法跑 → `[QA SKIPPED: 原因]`，不得静默跳过 |
 
 ## QA Agent（独立盲扫 + 对照）
 
@@ -44,19 +44,19 @@ fresh context 运行**，两段式在同一轮内完成，**不额外 spawn 第�
 
 **两段式（顺序不可颠倒）**：
 
-1. **盲扫（Phase A）** — 输入只有 diff + `PLAN.md > # Acceptance Criteria` + `findConsumers` 结果，
-   **不读 REVIEW.md 草稿**。问：「这个 diff 里是否存在 REVIEW.md 可能漏掉的 BLOCKER 级问题？」
-2. **对照（Phase B）** — 再读 REVIEW.md 草稿：逐条判定依据是否成立、修复建议是否可操作，
+1. **盲扫（Phase A）** — 输入只有 diff + `PLAN-<task_id>.md > # Acceptance Criteria` + `findConsumers` 结果，
+   **不读 REVIEW-<task_id>.md 草稿**。问：「这个 diff 里是否存在 REVIEW-<task_id>.md 可能漏掉的 BLOCKER 级问题？」
+2. **对照（Phase B）** — 再读 REVIEW-<task_id>.md 草稿：逐条判定依据是否成立、修复建议是否可操作，
    并把 Phase A 的新发现标为 `漏报 (Missed)`。
 
-**输出**：`REVIEW.md` 增 `## Independent QA` 三节——`Missed`（盲扫新发现）/ `Confirmed`（原 finding 成立）/
+**输出**：`REVIEW-<task_id>.md` 增 `## Independent QA` 三节——`Missed`（盲扫新发现）/ `Confirmed`（原 finding 成立）/
 `Rejected`（依据不成立）。只报告，不自动修改；`Missed` 中的 BLOCKER 计入 Exit 判定。
 
 → 通用方法、输入约束、成本：[qa-pattern](../../../workflow-protocol/references/qa-pattern.md)
 
 ## Output
 
-REVIEW.md（含 validation notes + `## Independent QA`）
+REVIEW-<task_id>.md（含 validation notes + `## Independent QA`）
 
 ## Exit
 

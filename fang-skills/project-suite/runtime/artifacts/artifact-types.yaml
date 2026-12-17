@@ -78,7 +78,7 @@ types:
     consumers: [project-tester, project-reviewer, project-refactorer, project-documenter]
 
   test:
-    description: 测试文件 + 测试报告
+    description: 测试文件 + 测试报告（含 AC 对照 + 变更文件证据登记表）
     schema_version: "1.0.0"
     location: "*.test.ts | *.spec.ts + .project-knowledge/reports/TEST-REPORT-<task_id>.md"
     producer: project-tester

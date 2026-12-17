@@ -40,12 +40,12 @@ test (测试用例)
 每个 Artifact 声明上游 ID：
 
 ```yaml
-# PLAN.md 的 Task 条目
+# PLAN-<task_id>.md 的 Task 条目
 - id: T-012
   satisfies: R-007          # 追溯 requirement
   decision: D-003            # 关联 decision
 
-# ARCHITECTURE.md 的 ADR 条目
+# ARCHITECTURE-<task_id>.md 的 ADR 条目
 - id: ADR-004
   implements: D-003          # 追溯 planner decision
 

@@ -44,7 +44,7 @@
 | "帮我看看这个项目" | analyzer / reviewer | analyzer | 含"代码质量/安全/审查" → reviewer |
 | "我要上线" | releaser / tester | releaser | 含"先测一下/回归" → tester |
 | "帮我整理一下" | refactorer / documenter | refactorer | 含"文档/说明/注释" → documenter |
-| "我要开始做了" | planner / generator | planner | 已有 PLAN.md → generator |
+| "我要开始做了" | planner / generator | planner | 已有 PLAN-<task_id>.md → generator |
 | "架构需要调整" | architect / refactorer | architect | 含"重构/抽取/合并" → refactorer |
 
 ## 上下文感知路由

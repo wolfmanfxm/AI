@@ -26,7 +26,7 @@ current:
 #
 # ⚠️ 本 matrix 只表达「版本兼容」，不表达「执行顺序」。
 #    执行顺序由 produces/consumes 推导的 Capability DAG 决定（见 capabilities.yaml），
-#    最终由 scheduler.yaml 的 skill_order 路由。Pipeline 根据任务动态决定跑哪些 skill。
+#    实际路径由 complexity-gate + workflow-library + capabilities 动态决定（scheduler.yaml 的 skill_order 仅人读排序参考，不参与路由）。
 
 matrix:
   project-analyzer:

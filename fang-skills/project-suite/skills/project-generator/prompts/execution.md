@@ -101,7 +101,7 @@ decisions:
 | 目标文件已存在 | `Read` → diff 理解现状 → `Edit` 增量修改，标注 `[已存在]` |
 | 需新增依赖（package.json 未安装） | 使用已有依赖的替代方案 → 标注 `TODO: 安装 {package}` |
 | 无类似实现可参考（全新模式） | 使用 `context.json` 项目约定生成 → 标注 `⚠️ 全新模式，建议人工审核` |
-| `runtime/tasks/<task_id>/context-package.json` 缺失且 PLAN.md 缺失 | 🔴 BLOCKER — 提示先执行 planner |
+| `runtime/tasks/<task_id>/context-package.json` 缺失 | 标 `⚠️ DEGRADED` — 按 Discovery Fallback 分桶直读（不 BLOCK） |
 
 ## Confidence Gate
 

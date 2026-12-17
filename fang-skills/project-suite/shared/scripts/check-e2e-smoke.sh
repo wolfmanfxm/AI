@@ -77,7 +77,7 @@ confidence: 92
 ---
 # 表格模式
 EOF
-cat > "$FIXTURE/decisions/ARCHITECTURE-api.md" <<'EOF'
+cat > "$FIXTURE/decisions/ARCHITECTURE-task-20261109-api.md" <<'EOF'
 ---
 scope: task
 constraint: 本次用 baseService 前缀

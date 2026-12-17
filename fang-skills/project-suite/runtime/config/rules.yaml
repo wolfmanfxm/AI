@@ -51,7 +51,7 @@ execution:
     when:
       require:
         - type: planning
-          name: PLAN.md
+          name: PLAN-<task_id>.md
           from: project-planner
           required: true
         - type: context
@@ -73,25 +73,31 @@ execution:
   project-generator:
     when:
       require:
+        - type: context
+          name: context.json
+          from: project-analyzer
+          required: false
         - type: planning
-          name: PLAN.md
+          name: PLAN-<task_id>.md
           from: project-planner
-          required: true
+          required: false   # 按 Complexity Gate 路径：Standard/Full 需要，Quick Path 可无
         - type: design
-          name: ARCHITECTURE.md
+          name: ARCHITECTURE-<task_id>.md
           from: project-architect
           required: false
         - type: context
           name: context-package.json
           from: knowledge-resolver
-          required: true
+          required: false   # 首选知识入口；缺失按 Discovery Fallback 降级
     gate:
       min_confidence_for_pass: 95          # ≥95直通
       requires_review_below: 70            # <70必须Review
       blocks_downstream_below: 40
     fallback:
-      on_missing_context_package: 降级读PLAN.md # Reuse Analysis(v1兼容)
-      on_missing_architecture: 标注"⚠️无架构约束"
+      on_missing_context: "先执行 analyzer；或从 .project-knowledge/ 手工提取，标注 ⚠️ DEGRADED"
+      on_missing_plan: "标注 ⚠️ 无规划（Quick Path 允许无 PLAN）"
+      on_missing_context_package: "按 Discovery Fallback 分桶直读（rules + scope=project decisions = blocking；experience/playbooks/current-task decisions = advisory），标注 ⚠️ DEGRADED"
+      on_missing_architecture: "标注 ⚠️ 无架构约束"
 
   project-tester:
     when:
@@ -117,12 +123,12 @@ execution:
           from: project-generator
           required: true
         - type: planning
-          name: PLAN.md
+          name: PLAN-<task_id>.md
           from: project-planner
           required: false
       recommend:
         - type: design
-          name: ARCHITECTURE.md
+          name: ARCHITECTURE-<task_id>.md
         - type: context
           name: context.json
     gate:
@@ -176,7 +182,7 @@ execution:
           from: ALL
           required: true
         - type: review
-          name: REVIEW.md
+          name: REVIEW-<task_id>.md
           from: project-reviewer
           required: false
     gate:

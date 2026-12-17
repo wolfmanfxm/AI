@@ -308,7 +308,7 @@ B 完全独立？                 → 无依赖
 ## 约束
 - **技术约束:** {强制技术选型/平台限制}
 - **业务约束:** {合规/法规/组织规则}
-- **上游约束:** {PLAN.md 或 ARCHITECTURE.md 中的锁定决策}
+- **上游约束:** {PLAN-<task_id>.md 或 ARCHITECTURE-<task_id>.md 中的锁定决策}
 
 ## 假设
 | # | 假设 | 依据 | 错了的代价 |
@@ -370,7 +370,7 @@ B 完全独立？                 → 无依赖
 
 # Decision
 
-> Architect：这些是需要你做技术选型的决策点。每个 D-XX resolve 后填入 ARCHITECTURE.md。
+> Architect：这些是需要你做技术选型的决策点。每个 D-XX resolve 后填入 ARCHITECTURE-<task_id>.md。
 
 | ID | 决策内容 | 上下文 | 候选方案 | 影响 Tasks |
 |----|---------|--------|---------|-----------|
@@ -471,7 +471,7 @@ T-001 ──→ T-002 ──→ T-004
 - [ ] 所有 Tasks 通过验证
 - [ ] 所有 Acceptance Criteria 满足
 - [ ] 所有 HIGH 风险已缓解
-- [ ] 所有 Decision 已 resolve（ARCHITECTURE.md 中存在对应记录）
+- [ ] 所有 Decision 已 resolve（ARCHITECTURE-<task_id>.md 中存在对应记录）
 ```
 
 ---

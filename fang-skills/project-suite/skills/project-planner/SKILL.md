@@ -26,7 +26,7 @@ description: >
 |--------|------|--------|
 | 0 | `context.json` | 从 `.project-knowledge/` 提取 |
 | 1 | `.project-knowledge/` | 跳过 Reuse Analysis |
-| 2 | 上游 PLAN.md/ARCHITECTURE.md（若存在） | 标注"⚠️ 无上游" |
+| 2 | 上游 PLAN-<task_id>.md/ARCHITECTURE-<task_id>.md（若存在） | 标注"⚠️ 无上游" |
 
 ## 工作流
 

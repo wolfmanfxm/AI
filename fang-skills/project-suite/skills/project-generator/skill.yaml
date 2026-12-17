@@ -22,15 +22,17 @@ triggers_en: [implement, create component, build feature, generate code, write a
 
 interface:
   inputs:
-    - { name: context-package.json, type: context-package, required: true, source: knowledge-resolver, fixture: true, description: "预消化知识包: pattern+constraints+components" }
-    - { name: PLAN.md, type: planning, required: true, source: project-planner, fixture: true, description: Goal+Scope+Task Breakdown }
-    - { name: ARCHITECTURE.md, type: design, required: false, source: project-architect, fixture: true, description: ADR决策记录 }
+    - { name: context.json, type: context, required: false, source: project-analyzer, fixture: true, description: "项目上下文；缺失先运行 analyzer 或按 Discovery 降级提取" }
+    - { name: context-package.json, type: context-package, required: false, source: knowledge-resolver, fixture: true, description: "首选知识入口；缺失允许 DEGRADED Fallback（分桶直读）" }
+    - { name: "PLAN-<task_id>.md", type: planning, required: false, source: project-planner, fixture: true, description: "按 Complexity Gate 路径（Standard/Full 需要，Quick Path 可无）；Goal+Scope+Task Breakdown" }
+    - { name: "ARCHITECTURE-<task_id>.md", type: design, required: false, source: project-architect, fixture: true, description: "当前任务架构决策（若存在必读）" }
     - { name: graph.json, type: graph, required: false, source: project-analyzer, fixture: true, description: 已有组件/API不重复生成 }
   outputs:
     - { name: "源码文件", type: implementation, confidence_range: "70-95", description: 符合项目规范的生产级代码（扩展名按项目技术栈） }
   side_effects: { writes_state: true, writes_knowledge: false, modifies_code: true, writes_timeline: true }
   failure_modes:
-    - { condition: context-package.json缺失且PLAN.md缺失, severity: BLOCKED, recovery: 提示先执行planner }
+    - { condition: context-package.json缺失, severity: DEGRADED, recovery: "按 Discovery Fallback 分桶直读并标 ⚠️ DEGRADED" }
+    - { condition: "PLAN-<task_id>.md缺失", severity: DEGRADED, recovery: "标注 ⚠️ 无规划（Quick Path 允许无 PLAN）" }
     - { condition: graph.json显示组件已存在, severity: WARNING, recovery: "标记[REUSE],跳过生成" }
     - { condition: 需新增依赖, severity: DEGRADED, recovery: 标注TODO }
   stages: [discovery, execution, validation]

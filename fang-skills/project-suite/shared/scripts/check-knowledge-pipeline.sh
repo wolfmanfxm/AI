@@ -49,7 +49,7 @@ constraint: 所有表单必须用 FormWrapper
 # 表单规范
 EOF
 
-cat > "$FIXTURE/decisions/ARCHITECTURE-api.md" <<'EOF'
+cat > "$FIXTURE/decisions/ARCHITECTURE-task-20261109-api.md" <<'EOF'
 ---
 scope: task
 constraint: 本次用 baseService 前缀
@@ -197,6 +197,50 @@ if bash "$SCRIPT_DIR/knowledge-resolver.sh" "$FIXTURE" >/dev/null; then
   fi
 else
   fail "resolver: 运行失败（exit=$?）"
+fi
+
+echo ""
+echo "=== 2b. resolver: task-scope ARCHITECTURE-* 按 taskId 隔离 ==="
+TASKDIR="$FIXTURE/task-isolation"
+mkdir -p "$TASKDIR/decisions"
+cat > "$TASKDIR/decisions/ARCHITECTURE-task-20261109-api.md" <<'EOF'
+---
+scope: task
+constraint: 当前任务架构约束 A
+---
+# 当前任务决策
+EOF
+cat > "$TASKDIR/decisions/ARCHITECTURE-task-20261109-other.md" <<'EOF'
+---
+scope: task
+constraint: 其他任务架构约束 B
+---
+# 其他任务决策
+EOF
+cat > "$TASKDIR/knowledge-index.json" <<'EOF'
+{"capabilities":{"decisions":{"files":[
+  {"source":"decisions/ARCHITECTURE-task-20261109-api.md","type":"decision","scope":"task","enforcement":"advisory","priority":"P2"},
+  {"source":"decisions/ARCHITECTURE-task-20261109-other.md","type":"decision","scope":"task","enforcement":"advisory","priority":"P2"}
+]}}}
+EOF
+if bash "$SCRIPT_DIR/knowledge-resolver.sh" "$TASKDIR" "" --task task-20261109-api >/dev/null 2>&1; then
+  GOUT="$TASKDIR/runtime/tasks/task-20261109-api/context-package.json"
+  if node -e '
+    const fs=require("fs");
+    const pkg=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+    const g=(pkg.context.guidance||[]).map(e=>e.source);
+    const errs=[];
+    if (!g.includes("decisions/ARCHITECTURE-task-20261109-api.md")) errs.push("当前任务 ARCHITECTURE 应进入 guidance");
+    if (g.some(s=>s.includes("ARCHITECTURE-task-20261109-other.md"))) errs.push("其他任务 ARCHITECTURE 不应进入当前任务 guidance");
+    if (errs.length){ console.error(errs.join("\n")); process.exit(1); }
+    console.log("task isolation ok");
+  ' "$GOUT"; then
+    pass "resolver: 其他 Task 的 ARCHITECTURE-* 被 taskId 过滤"
+  else
+    fail "resolver: taskId 隔离断言失败（见上）"
+  fi
+else
+  fail "resolver: 带 --task 运行失败"
 fi
 
 echo ""

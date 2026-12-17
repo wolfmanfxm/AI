@@ -11,7 +11,7 @@
 | 层级 | 文件 | 定位 | 维护方式 |
 |------|------|------|---------|
 | **单一权威** | `skills/*/skill.yaml` | Skill Contract（intrinsic：description/capabilities/produces/consumes/boundary/interface…） | 手工，唯一源 |
-| **编排权威** | `runtime/config/scheduler.yaml` | skill_order.decision_order / priority（路由 + 调度顺序） | 手工 |
+| **排序参考** | `runtime/config/scheduler.yaml` | skill_order.decision_order / priority（**routing-reference 人读排序参考，非运行时路由入口**；实际路由由 complexity-gate + workflow-library + capabilities + 用户决定） | 手工 |
 | **编排权威** | `runtime/registry/workflow-library.yaml` | workflow 编排（pipeline 定义） | 手工 |
 | **编排权威** | `runtime/config/profiles.yaml` | profile（任务复杂度 → skill 激活范围 + auto_advance） | 手工 |
 | **门禁权威** | `runtime/config/rules.yaml` | gate（conf pass/review/block 阈值）+ 执行前置条件 | 手工 |
@@ -22,7 +22,7 @@
 **规则**：
 - `description/capabilities/produces/consumes/boundary/interface…` 以 `skill.yaml` 为准。
 - `gate`（conf 阈值）以 `runtime/config/rules.yaml` 为准；`rollback/recovery/reliability/stage_config` 以 `runtime/config/skill-policy.yaml` 为准。
-- `priority/decision_order` 以 `scheduler.yaml` 为准。
+- `priority/decision_order` 以 `scheduler.yaml` 为准（仅排序参考数据，不驱动运行时路由）。
 - 并行关系由 produces/consumes 推导的 **Capability DAG** 决定（能力依赖，非强制执行顺序），不再是 skill 固定字段。
 - 派生文件与 skill.yaml 不一致 → `generate-registry.mjs --check` 报漂移（exit 1）。
 
@@ -243,7 +243,7 @@ RefactoredCode | Documentation | Release | PipelinePlan | Recommendation
 | 断点续传 | `runtime/mechanisms/checkpoint.md` | ✅（manifest-<skill>.json 读写，按 task_id 分区） |
 | 任务身份 / 多任务隔离 | `runtime/mechanisms/task-identity.md` | ✅（task_id + task-registry.sh + Task Resolution） |
 | 单写者（项目级真相） | `runtime/mechanisms/single-writer.md` | ✅（writer-lock.sh；analyzer/releaser） |
-| 调度顺序 | `runtime/config/scheduler.yaml` | ✅（仅 `skill_order`；能力依赖由 produces/consumes 推导，不是调度器） |
+| 排序参考 | `runtime/config/scheduler.yaml` | ✅（仅 `skill_order`，人读 routing-reference 非运行时调度入口；能力依赖由 produces/consumes 推导，不是调度器） |
 | Context Protocol | `runtime/context/context.md` | ✅（下游 skill 读 context.json） |
 | 能力注册 | `runtime/registry/capabilities.yaml` | ✅（定义 produces/consumes） |
 | Workflow 模板 | `runtime/registry/workflow-library.yaml` | 🟢（Pipeline 模式，用户是 Dispatcher） |

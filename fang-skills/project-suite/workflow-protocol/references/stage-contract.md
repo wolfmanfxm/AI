@@ -10,7 +10,7 @@
 | Field | 含义 | 必须 | 示例 |
 |-------|------|------|------|
 | **Entry** | 进入条件：什么触发这个阶段 | ✅ | 用户触发 / 上游阶段 Exit 满足 |
-| **Input** | 消费的数据/文件 | ✅ | analysis-config.json / PLAN.md / 项目源码 |
+| **Input** | 消费的数据/文件 | ✅ | analysis-config.json / PLAN-<task_id>.md / 项目源码 |
 | **Actions** | 执行动作（编号列表） | ✅ | 1. 探测技术栈 2. spawn agent 3. 写入文件 |
 | **Output** | 产出的数据/文件 | ✅ | .md 文件 / manifest 更新 / context.json |
 | **Exit** | 退出条件：必须满足才能进入下一阶段 | ✅ | framework identified, scope confirmed |
@@ -43,7 +43,7 @@
 | Contract | Detail |
 |----------|--------|
 | Entry    | Discover 完成，改动范围已确认 |
-| Input    | context-package.json, PLAN.md, ARCHITECTURE.md（若存在）, graph.json |
+| Input    | context-package.json, PLAN-<task_id>.md, ARCHITECTURE-<task_id>.md（若存在）, graph.json |
 | Actions  | 1. 读知识库 → 提取 patterns/constraints/components 2. Graph 查询 → 确认可复用组件/API 3. 找类似实现 → 提取代码模式 4. 套用模式生成代码 5. 自检（import 正确性/组件复用/TS 类型/linting） |
 | Output   | 代码文件（扩展名按项目技术栈）+ completion-report.md |
 | Exit     | 所有文件写入成功，自检清单全部通过 |
@@ -58,8 +58,8 @@
 
 | Contract | Detail |
 |----------|--------|
-| Entry    | Execution 完成，9 模块 PLAN.md 已生成 |
-| Input    | PLAN.md（完整内容）, context.json |
+| Entry    | Execution 完成，9 模块 PLAN-<task_id>.md 已生成 |
+| Input    | PLAN-<task_id>.md（完整内容）, context.json |
 | Actions  | 1. 检查 9 模块完整性（无缺失 section） 2. 检查依赖无循环 3. 检查 AC 可验证（每条 AC 有明确的 pass/fail 条件） 4. 检查 Decision↔Task 绑定完整 5. QA Agent: spawn 独立 agent 检查逻辑一致性 |
 | Output   | validation-report.md |
 | Exit     | 无 CRITICAL 发现，或所有 CRITICAL 已修复 |

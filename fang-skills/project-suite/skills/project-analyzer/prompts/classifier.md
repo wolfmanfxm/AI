@@ -19,7 +19,7 @@
 |-------|----------|------|
 | `proposals/PLAN-*.md` | `none` | 一次性任务规划 |
 | `reports/REVIEW-*.md` `CHANGELOG.md` `RELEASE-CHECKLIST.md` `TEST-REPORT*.md` `REFACTOR*.md` | `none` | 一次性任务产出 |
-| `decisions/ARCHITECTURE-<feature>.md` | `none` | 单功能架构决策 |
+| `decisions/ARCHITECTURE-<task_id>.md` | `none` | 单功能架构决策 |
 | `candidates/` | `none` | 中间产物 |
 | `architecture/` `components/` `api/` | `project` | 项目结构知识 |
 | `patterns/` `conventions/` `observations/` | `project` | 项目模式与规范 |

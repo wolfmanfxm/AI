@@ -5,7 +5,7 @@
 
 ## Actions
 
-9 步 Pipeline，每步产出对应 PLAN.md 的一个 Section：
+9 步 Pipeline，每步产出对应 PLAN-<task_id>.md 的一个 Section：
 
 | # | 步骤 | 产出 Section | 核心动作 |
 |---|------|-------------|---------|
@@ -22,7 +22,7 @@
 → 详细 Prompt：[prompts/task-breakdown.md](task-breakdown.md)
 → 工作量评估：[prompts/estimation.md](estimation.md)
 
-🔴 CHECKPOINT — 展示 PLAN.md 摘要（任务数+估时+风险TOP3）
+🔴 CHECKPOINT — 展示 PLAN-<task_id>.md 摘要（任务数+估时+风险TOP3）
 ⚡ 写入 session snapshot: `.project-knowledge/.sessions/<task_id>/project-planner/state.json`（current_step + completed_sections）→ 中断后从此步骤 resume
 
 ## Decision Record

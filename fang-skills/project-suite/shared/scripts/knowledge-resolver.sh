@@ -8,6 +8,7 @@
 #   - constraints（rules + project-scope decisions）：恒全量，不参与 Top-K，不被 pattern 挤掉
 #   - knowledge（patterns/components/api）：P2，受 candidates + Top-K 约束
 #   - guidance（experience/playbooks + task-scope decisions）：P3/advisory，受 candidates + Top-K 约束
+#     （其中 ARCHITECTURE-* 按 taskId 过滤，其他 Task 的留给 History Recall）
 #   - recommendations（项目级应然建议，recommendations/）：advisory，与 knowledge 分开——
 #     knowledge 说「现状是什么」，recommendations 说「新代码该往哪走」
 #   - hydrate：读命中 source 的 frontmatter（constraint/statement/summary）→ 注入 pattern/constraints

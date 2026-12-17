@@ -12,7 +12,7 @@ deduction_rules:
   - id: D1
     condition: 输入信息模糊或不完整
     penalty: -20
-    example: "PLAN.md 缺失 Scope → architect confidence -20"
+    example: "PLAN-<task_id>.md 缺失 Scope → architect confidence -20"
 
   - id: D2
     condition: 依赖的 knowledge 状态非 Accepted
@@ -150,7 +150,7 @@ skills:
     primary_factors:
       - 全链路 confidence 最低值
       - conventional commit 覆盖率
-      - REVIEW.md 状态
+      - REVIEW-<task_id>.md 状态
     output_rules:
       任一上游_lt_40: 🔴 BLOCK 禁止发布
       任一上游_lt_70: 🟠 GATE 禁止发布

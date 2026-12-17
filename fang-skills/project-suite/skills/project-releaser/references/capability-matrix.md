@@ -6,7 +6,7 @@
 
 ✓ 发布前检查清单
 ✓ semver 版本号推荐
-✓ Changelog 生成（从 git log + PR + REVIEW.md 合成）
+✓ Changelog 生成（从 git log + PR + REVIEW-<task_id>.md 合成）
 ✓ Breaking change 识别与标注
 ✓ 发布就绪状态判定
 

@@ -8,5 +8,5 @@ produces: [Code]
 consumes: [KnowledgeBase,Plan,Architecture,Context,Graph,Recommendation]
 stages: [discovery, execution, validation]
 verification: { checks: 7, source: prompts/validation.md }
-failure_conditions: { modes: 3, levels: "WARNING→retry, DEGRADED→continue, BLOCKED→ask, FATAL→stop" }
+failure_conditions: { modes: 4, levels: "WARNING→retry, DEGRADED→continue, BLOCKED→ask, FATAL→stop" }
 last_reviewed: "2026-08-04"

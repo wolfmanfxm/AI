@@ -97,7 +97,7 @@ Promotion 条件（Reviewer 判断）：
 | .sessions/ | Session Snapshot（跨 session 恢复点） |
 | .locks/ | 单写者锁 |
 | .scan/ | Analyzer 扫描中间态与 manifest 备份 |
-| decisions/ARCHITECTURE-<feature>.md | 单功能架构决策 |
+| decisions/ARCHITECTURE-<task_id>.md | 单功能架构决策 |
 | candidates/ | 中间产物 |
 
 ## 执行流程

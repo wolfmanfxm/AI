@@ -63,4 +63,4 @@
 
 ## 输出格式
 
-按 SKILL.md 中的 ADR 格式输出到 ARCHITECTURE.md。
+按 SKILL.md 中的 ADR 格式输出到 `ARCHITECTURE-<task_id>.md`。

@@ -134,6 +134,12 @@ for (const [capName, cap] of Object.entries(index.capabilities || {})) {
         });
       } else {
         // task-scope decision → 不进 blocking，作 advisory 参考
+        // 任务隔离：ARCHITECTURE-* 只取当前 task 的（其他 task 的留给 History Recall）。
+        if (taskId && /^ARCHITECTURE-/i.test(path.basename(source))) {
+          const base = path.basename(source);
+          const own = base === `ARCHITECTURE-${taskId}.md` || base.startsWith(`ARCHITECTURE-${taskId}-`);
+          if (!own) continue;
+        }
         if (!isCandidate(capName, source, tags)) continue;
         const { statement, constraints } = hydrateStatement(source);
         guidance.push({

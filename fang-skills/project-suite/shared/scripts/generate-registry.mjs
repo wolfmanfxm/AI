@@ -182,10 +182,10 @@ capability_types:
   Graph:            # graph.json
     description: 项目结构关系图谱（nodes+edges），支持 7 种标准查询
     format: [.json]
-  Plan:             # PLAN.md（9 模块 Contract）
+  Plan:             # PLAN-<task_id>.md（9 模块 Contract）
     description: Goal / Scope / Context / Reuse / Decision / Task / Deps / Risk / Acceptance
     format: [.md]
-  Architecture:     # ARCHITECTURE.md
+  Architecture:     # ARCHITECTURE-<task_id>.md
     description: 技术选型 + 模块设计 + API 契约（ADR 格式）
     format: [.md]
   Code:             # 源码文件（扩展名按项目技术栈）
@@ -194,7 +194,7 @@ capability_types:
   Test:             # .test.ts / .spec.ts + TEST-REPORT-<task_id>.md
     description: 测试文件 + 测试报告
     format: [.ts, .md]
-  Review:           # REVIEW.md
+  Review:           # REVIEW-<task_id>.md
     description: 五轴审查报告（分级问题 + 修复建议）
     format: [.md]
   RefactoredCode:   # 源码文件（重构后）

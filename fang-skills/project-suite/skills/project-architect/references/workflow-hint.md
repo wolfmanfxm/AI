@@ -1,6 +1,6 @@
 # Workflow Hint 块
 
-ARCHITECTURE.md 结尾必须附带：
+ARCHITECTURE-<task_id>.md 结尾必须附带：
 
 ```markdown
 ## Workflow Hint

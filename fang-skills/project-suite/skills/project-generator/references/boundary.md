@@ -4,11 +4,11 @@
 
 | ✅ 本阶段职责 | ❌ 禁止操作 |
 |-------------|-----------|
-| 根据 PLAN.md + ARCHITECTURE.md 生成代码 | 做需求拆解（那是 planner 的职责） |
+| 根据 `PLAN-<task_id>.md` + `ARCHITECTURE-<task_id>.md` 生成代码 | 做需求拆解（那是 planner 的职责） |
 | 遵循项目模式，复用已有组件 | 做技术选型（那是 architect 的职责） |
 | 自检：loading/error/empty/类型 | 重新分析项目（那是 analyzer 的职责） |
 
-**缺少 PLAN.md/ARCHITECTURE.md 时**：不应跳过直接生成，提示用户先执行上游 skill。
+**缺少 `PLAN-<task_id>.md` / `ARCHITECTURE-<task_id>.md` 时**：按当前 Complexity Gate 路径判断——Standard/Full 且 PLAN 缺失 → 提示先执行 `/project-planner`；Quick Path 允许无 PLAN（标注 `⚠️ 无规划`）；ARCHITECTURE 始终可选（标注 `⚠️ 无架构约束`），不得跳过直接生成大型功能。
 **小点修改例外**：单文件、无架构影响可直接操作。
 
 ## 沙箱边界（硬性，最高优先级）
@@ -22,7 +22,7 @@
 
 | # | ❌ 反模式 | 为什么不要做 | ✅ 正确做法 |
 |---|---------|-------------|-----------|
-| 1 | **缺少 PLAN.md 就直接生成大型功能** | 无规划导致范围蔓延 | 提示执行 `/project-planner` |
+| 1 | **缺少 `PLAN-<task_id>.md` 就直接生成大型功能** | 无规划导致范围蔓延 | 提示执行 `/project-planner`（Quick Path 小改例外） |
 | 2 | **不检查代码存在性就生成** | 重复生成已有组件/API | 先 grep 函数名/组件名，标注状态；**若需求已被现有组件完整覆盖 → 零改动，不新建重复组件** |
 | 3 | **生成代码后不做完成报告** | PLAN 与实际偏差被遗忘 | 输出 plan vs actual 对比表 |
 | 4 | **不读 patterns/ 就直接生成** | 凭框架通用知识而非项目约定编码，例如用原生表单组件而非项目要求的 <统一表单封装> | 生成前必须加载 patterns/form.md + experience/ |
@@ -32,8 +32,8 @@
 
 | 触发条件 | 一线修复 | 兜底 |
 |---------|---------|------|
-| context.json 缺 REQUIRED 字段 | 🔴 BLOCK 拒绝执行 | 提示运行 analyzer |
-| PLAN.md 缺失 | 标注"⚠️ 无规划"，降级通用模式 | 不阻塞简单修改 |
+| context.json 缺 REQUIRED 字段 | 先运行 analyzer 或按 Discovery Fallback 从 `.project-knowledge/` 手工提取（标 `⚠️ DEGRADED`） | REQUIRED 字段仍无法确定 → 🔴 BLOCK |
+| `PLAN-<task_id>.md` 缺失 | 标注"⚠️ 无规划"，降级通用模式 | 不阻塞简单修改（Quick Path） |
 | 参考实现不存在 | 搜索同类文件，扩大范围 | Element Plus 原生降级 |
 | 生成代码与已有冲突 | 标注差异，让用户选择 | 覆盖 / 合并 / 跳过 |
 | 知识库不存在 | 降级通用模式 | 标注"⚠️ 未找到项目知识库" |

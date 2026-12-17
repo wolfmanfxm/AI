@@ -39,11 +39,11 @@ for each skill in pipeline:
 | Skill | 若为决策边界，展示什么 |
 |-------|----------------------|
 | analyzer | graph.json + context.json 就绪 |
-| planner | PLAN.md 摘要（9模块+估时+风险） |
-| architect | ARCHITECTURE.md 摘要（决策数+模块图） |
+| planner | PLAN-<task_id>.md 摘要（9模块+估时+风险） |
+| architect | ARCHITECTURE-<task_id>.md 摘要（决策数+模块图） |
 | generator | 生成文件清单 + Verify 结果 |
-| tester | TEST-REPORT-<task_id>.md 摘要（覆盖率+失败分析） |
-| reviewer | REVIEW.md 摘要（BLOCKER/HIGH/MEDIUM/LOW） |
+| tester | TEST-REPORT-<task_id>.md 摘要（覆盖率摘要 + AC 对照 + 变更文件证据登记 + 失败分析） |
+| reviewer | REVIEW-<task_id>.md 摘要（BLOCKER/HIGH/MEDIUM/LOW） |
 | refactorer | REFACTOR-<task_id>.md 摘要（Before→After 指标） |
 | documenter | 文档文件清单 |
 | releaser | 版本号 + Changelog 摘要 |

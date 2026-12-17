@@ -26,10 +26,11 @@ description: >
 
 | 优先级 | 资源 | 缺失时 |
 |--------|------|--------|
-| 0 | `context.json` + `context-package.json` | 🔴 BLOCK |
-| 1 | 知识索引（Context Resolver 注入） | 降级通用模式 |
-| 2 | `PLAN.md`，若存在必读 | 标注"⚠️ 无规划" |
-| 3 | `ARCHITECTURE.md`，若存在必读 | 标注"⚠️ 无架构约束" |
+| 0 | `context.json`（项目上下文） | 先运行 `/project-analyzer`；或按 Discovery Fallback 从 `.project-knowledge/` 手工提取（标 `⚠️ DEGRADED`）；REQUIRED 字段仍无法确定才 BLOCK |
+| 1 | `context-package.json`（首选知识入口） | 不 BLOCK：标 `⚠️ DEGRADED`，按 Discovery Fallback 分桶直读（rules + project-scope decisions = blocking；experience/playbooks/current-task decisions = advisory） |
+| 2 | 知识索引（Context Resolver 注入） | 降级通用模式 |
+| 3 | `PLAN-<task_id>.md`（按当前 Complexity Gate 路径：Standard/Full 需要，Quick Path 可无；若存在必读） | 标注"⚠️ 无规划" |
+| 4 | `ARCHITECTURE-<task_id>.md`（当前任务 Task Artifact；若存在必读，直接读文件） | 标注"⚠️ 无架构约束" |
 
 ## 工作流
 

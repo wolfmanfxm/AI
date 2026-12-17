@@ -25,5 +25,5 @@
 | 条件 | 必须 | 缺失时行为 |
 |------|------|-----------|
 | `.project-knowledge/` | 推荐 | 使用通用模式，代码可能不符合项目规范 |
-| `PLAN.md` | 否 | 直接生成 |
-| `ARCHITECTURE.md` | 否 | 使用默认模式 |
+| `PLAN-<task_id>.md` | 否 | 直接生成 |
+| `ARCHITECTURE-<task_id>.md` | 否 | 使用默认模式 |

@@ -9,13 +9,13 @@ description: >
 
 # Reviewer
 
-> 代码变更 + AC + Risk → 五轴审查 → 问题分级 → REVIEW.md
+> 代码变更 + AC + Risk → 五轴审查 → 问题分级 → REVIEW-<task_id>.md
 > 遵循 [workflow-protocol](../../workflow-protocol/SKILL.md) — stages 声明 + prompts 业务逻辑
 
 ## 核心原则
 
 1. **精确引用** — 每个发现标注 `file:line`
-2. **AC 对照** — 逐条验证 `PLAN.md > # Acceptance Criteria`
+2. **AC 对照** — 逐条验证 `PLAN-<task_id>.md > # Acceptance Criteria`
 3. **可操作** — 每个问题附带具体修复建议
 4. **分级明确** — 🔴BLOCKER → 🟠HIGH → 🟡MEDIUM → 🟢LOW → 🔵PRAISE
 5. **放置正确** — 对照 Plan target 决议与实际改动路径，落错目录 = BLOCKER（Reuse 正确 ≠ 放置正确）
@@ -25,8 +25,8 @@ description: >
 | 优先级 | 资源 | 缺失时 |
 |--------|------|--------|
 | 0 | 变更 Code（diff / 文件列表） | 🔴 BLOCKED |
-| 1 | `PLAN.md > # Acceptance Criteria` | DEGRADED — 标注"⚠️ 无验收标准" |
-| 2 | `PLAN.md > # Risk Assessment` | DEGRADED — 标准审查强度 |
+| 1 | `PLAN-<task_id>.md > # Acceptance Criteria` | DEGRADED — 标注"⚠️ 无验收标准" |
+| 2 | `PLAN-<task_id>.md > # Risk Assessment` | DEGRADED — 标准审查强度 |
 | 3 | patterns 知识（Context Resolver 注入） | 标注"⚠️ 缺乏项目规范" |
 
 ## 工作流

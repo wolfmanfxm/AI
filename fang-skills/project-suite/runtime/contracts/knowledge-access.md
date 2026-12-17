@@ -59,7 +59,9 @@
 
 1. **Knowledge 不直接读 .md** —— 结构事实走 `graph-query`，知识走 `Resolver` 产出的
    `runtime/tasks/<task_id>/context-package.json`，Skill 不手翻 `.project-knowledge/**/*.md`。
-2. **Task Artifact 不通过 Query** —— PLAN.md / ARCHITECTURE.md / 目标源码直接
+   例外：任务级 `context-package.json` 缺失时，仅允许执行 Skill 已明确声明的 Fallback（标 `⚠️ DEGRADED`），
+   并保持 blocking / advisory 分桶不变（见 [../state/state.md](../state/state.md) 的 Fallback 规则）。
+2. **Task Artifact 不通过 Query** —— PLAN-<task_id>.md / ARCHITECTURE-<task_id>.md / 目标源码直接
    `@adapter:filesystem.read`。
 3. **两条路径不混用** —— `component/api/module/file/view/store/infrastructure` 属于结构事实
    （graph.json 节点）；`rule/decision/pattern/experience/playbook` 属于知识

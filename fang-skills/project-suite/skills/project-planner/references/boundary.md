@@ -10,9 +10,9 @@
 | 扫描 `.project-knowledge/` 输出复用清单 | 写代码实现功能（那是 generator 的职责） |
 | 识别风险 + 标注风险驱动的行为指引 | 审查已有代码（那是 reviewer 的职责） |
 | 评估 Confidence + 暴露 Gaps | 在信息不足时强行产出完整计划 |
-| 输出 PLAN.md（Contract 格式） | 实现功能（那是 generator 的职责） |
+| 输出 PLAN-<task_id>.md（Contract 格式） | 实现功能（那是 generator 的职责） |
 
-**发现代码问题时**：记录在 PLAN.md 风险矩阵，标注 `[待确认]`，不直接修改。
+**发现代码问题时**：记录在 PLAN-<task_id>.md 风险矩阵，标注 `[待确认]`，不直接修改。
 **用户要求"开始实现"时**：引导执行 `/project-architect`（先 resolve Decisions）或 `/project-generator`（已 resolve 后）。
 
 ## 反例黑名单
@@ -21,7 +21,7 @@
 |---|---------|-------------|-----------|
 | 1 | **用户说"开始实现"就直接写代码** | planner 职责是计划不是编码 | 引导执行 `/project-generator` |
 | 2 | **跳过现状探查直接拆任务** | 已有代码被忽略，预估严重偏高 | 先 grep 路由/API/视图，标注 `[新][有骨架][基本完成]` |
-| 3 | **发现代码问题直接修** | 越界到 generator 职责 | 记录在 PLAN.md 风险矩阵，标注 `[待确认]` |
+| 3 | **发现代码问题直接修** | 越界到 generator 职责 | 记录在 PLAN-<task_id>.md 风险矩阵，标注 `[待确认]` |
 | 4 | **跳过 Knowledge Scan 直接设计** | 已有组件/模式被忽略，重复造轮子 | 先读 `.project-knowledge/`，填充 `# Knowledge Reuse` |
 | 5 | **输出纯 Todo List 没有 Decisions** | Architect 不知道哪里需要选型，Generator 在信息不足时硬写代码 | 识别决策点，标注 `# Decisions (Open)` |
 | 6 | **Confidence 很低但强行产出计划** | 基于假设的计划执行时会返工 | < 40% 拒绝产出，只输出 Gap List + Open Questions |

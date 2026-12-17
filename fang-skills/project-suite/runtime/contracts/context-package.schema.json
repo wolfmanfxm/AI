@@ -24,7 +24,7 @@
     },
     "plan": {
       "type": "string",
-      "description": "Source PLAN.md path"
+      "description": "Source PLAN-<task_id>.md path"
     },
     "taskId": {
       "type": "string",

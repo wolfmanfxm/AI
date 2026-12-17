@@ -12,7 +12,7 @@
    - **task_id 未确定前不读知识包、不写任何文件。** 单一 active 任务不等于当前用户意图。
 
 1. **Context Resolver** — 读 `runtime/tasks/<task_id>/context-package.json`（rules[]/knowledge[]/guidance[]），先拿到本项目的约束与知识 → [Context Resolver](../../../runtime/contracts/context-resolver.md)
-   - 本任务还没有知识包（新建任务）→ 直读项目级 `rules/`、`decisions/`（project-scope）、`experience/`，**不要读根级 legacy context-package.json**（那是别的任务的过滤结果）
+   - 本任务还没有知识包（新建任务）→ 标 `⚠️ DEGRADED` 并直读项目级知识，**不要读根级 legacy context-package.json**（那是别的任务的过滤结果）；scope 判定与 Compiler 同序（frontmatter `scope:` 优先；未写时 `ARCHITECTURE-*` 判 task、其余判 project）：scope=project 为 **blocking**，`experience/`、`playbooks/` 与 scope=task 为 **advisory**（非强制）；task-scope decisions 只读当前 Task 的 `ARCHITECTURE-<task_id>.md`，其他 Task 的留给 History Recall
 
 2. **Project Constraints（blocking）** — 加载 context-package.json 的 rules[] 全部 blocking 约束（rules + project-scope decisions）。这是硬约束，后续 Reuse/Decision/Task 都据此判断。
 
@@ -28,7 +28,7 @@
    - ≥0.9 → 直接 Plan | 0.7-0.89 → ≤2 questions | 0.5-0.69 → ≤3 questions | <0.5 → ≤5 questions
    - 预算用完：高影响未决 → `Pending Decisions` + CHECKPOINT；其余 → Assumption
 
-6. 读用户输入 + 上游 `PLAN.md` / `ARCHITECTURE.md`（若存在）
+6. 读用户输入 + 上游 `PLAN-<task_id>.md` / `ARCHITECTURE-<task_id>.md`（若存在）
 
 7. 一句话总结 **Goal** + 划定 **Scope** 边界（显式列出 包含/不包含）
 
@@ -57,7 +57,7 @@
 |-----------|--------|
 | 无任何需求输入 | 🔴 BLOCKED |
 | `context.json` 缺失 | 从 `.project-knowledge/` 提取 |
-| `context-package.json` 缺失 | 兜底直读 `.project-knowledge/rules/`、`decisions/`（project-scope，非 `ARCHITECTURE-*`）、`experience/` |
+| `context-package.json` 缺失 | 标 `⚠️ DEGRADED`，兜底直读 `.project-knowledge/rules/`、`decisions/`（按 Compiler 同序判定 scope：frontmatter `scope:` 优先；未写时 `ARCHITECTURE-*`=task、其余=project）、`experience/`、`playbooks/`；blocking = rules + scope=project decisions，其余 advisory（非强制）；当前 Task 的 `ARCHITECTURE-<task_id>.md` 可读，其他 Task 留给 History Recall |
 
 ## CHECKPOINT
 

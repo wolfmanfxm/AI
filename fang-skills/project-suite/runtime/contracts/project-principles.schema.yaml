@@ -40,13 +40,13 @@ principles_example:
 consumers:
   planner:
     use: "Plan 阶段: 每个 Task 检查是否违反 Project Principle → 违反则标注"
-    output: "PLAN.md #Decision: 标注受哪些 Principle 约束"
+    output: "PLAN-<task_id>.md #Decision: 标注受哪些 Principle 约束"
   architect:
     use: "Architecture 阶段: 每个 ADR 对照 Principle → 违反需提供理由"
-    output: "ARCHITECTURE.md: 每个 decision 标注 principle_compliance"
+    output: "ARCHITECTURE-<task_id>.md: 每个 decision 标注 principle_compliance"
   reviewer:
     use: "Review 阶段: 代码是否遵循 Principle → 违反则标注 BLOCKER(硬)/WARNING(软)"
-    output: "REVIEW.md: principle_violations 独立章节"
+    output: "REVIEW-<task_id>.md: principle_violations 独立章节"
   generator:
     use: "Generate 阶段: 生成代码前查询 Principle → 自动遵循"
     output: "代码: 注释标注遵循的 Principle"

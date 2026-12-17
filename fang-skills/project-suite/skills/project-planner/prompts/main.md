@@ -15,4 +15,4 @@
 1. 读取用户输入，判断意图类型
 2. 加载对应专用 prompt
 3. 遵循 SKILL.md 中的完整工作流（Discover → Execute → Output）
-4. 产出 PLAN.md，格式见 SKILL.md
+4. 产出 PLAN-<task_id>.md，格式见 SKILL.md

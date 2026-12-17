@@ -48,7 +48,7 @@
 ```
 
 ### task.md（当前任务）
-当前 Skill 需要完成的具体任务描述。来自 PLAN.md 的 Task Breakdown 或用户直接输入。
+当前 Skill 需要完成的具体任务描述。来自 PLAN-<task_id>.md 的 Task Breakdown 或用户直接输入。
 
 ### context-package.json（知识注入，v2 预消化）
 
@@ -105,7 +105,7 @@
 | architect | `decisions/ARCHITECTURE-<task_id>.md`（ADR 本身即收尾） |
 | generator | `runtime/tasks/<task_id>/completion-report.md` |
 | tester | `reports/TEST-REPORT-<task_id>.md` |
-| reviewer | `reports/REVIEW-<task_id>[-<topic>].md` |
+| reviewer | `reports/REVIEW-<task_id>.md` |
 | refactorer | `reports/REFACTOR-<task_id>.md` |
 | documenter | 文档本身（含 Evidence Header） |
 | releaser | `reports/CHANGELOG.md` + `reports/RELEASE-CHECKLIST.md`（项目级，单写者） |
@@ -247,9 +247,9 @@ Skill，没有自己的 Run，因此不追加（这是唯一例外）。
 |-------|--------------------|--------------------|
 | analyzer | 用户需求（分析范围） | 知识文件（patterns/ components/ api/ 等，项目级） |
 | planner | 用户需求 | `proposals/PLAN-<task_id>.md` |
-| architect | PLAN.md > # Decision | `decisions/ARCHITECTURE-<task_id>.md` |
-| generator | PLAN.md > # Task Breakdown | code（项目目录） |
-| tester | PLAN.md > # Acceptance Criteria | `reports/TEST-REPORT-<task_id>.md` |
+| architect | PLAN-<task_id>.md > # Decision | `decisions/ARCHITECTURE-<task_id>.md` |
+| generator | PLAN-<task_id>.md > # Task Breakdown | code（项目目录） |
+| tester | PLAN-<task_id>.md > # Acceptance Criteria | `reports/TEST-REPORT-<task_id>.md` |
 | reviewer | 变更 diff | `reports/REVIEW-<task_id>.md` |
 | refactorer | 重构目标描述 | code + `reports/REFACTOR-<task_id>.md` |
 | documenter | 文档需求 | 项目内文档（含 Evidence Header） |

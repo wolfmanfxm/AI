@@ -126,14 +126,14 @@ Dispatcher 合并多个任务的建议后**串行**写根 `state.json`：同一�
 /clear
 /project-planner
   → 读 context.json + state.json + .project-knowledge/（根 state.json 只读）
-  → 写 PLAN.md + context-package.json（任务级）
+  → 写 PLAN-<task_id>.md + context-package.json（任务级）
   → 产出 State 更新建议（Dispatcher 提交）
   → 结束（上下文丢弃）
 
 /clear
 /project-generator
   → 读 context-package.json（预消化知识包，~3-5 条 pattern/constraints）
-  → 读 PLAN.md > # Task Breakdown
+  → 读 PLAN-<task_id>.md > # Task Breakdown
   → 生成代码
   → 写收尾报告 + State 更新建议（Dispatcher 提交）
   → 结束（上下文丢弃）
@@ -141,9 +141,9 @@ Dispatcher 合并多个任务的建议后**串行**写根 `state.json`：同一�
 /clear
 /project-reviewer
   → 读 state.json（了解变更范围）
-  → 读 PLAN.md > # Acceptance Criteria
+  → 读 PLAN-<task_id>.md > # Acceptance Criteria
   → 审查（写 knowledge.json 须持 analyzer 单写者锁）
-  → 写 REVIEW.md + State 更新建议（Dispatcher 提交）
+  → 写 REVIEW-<task_id>.md + State 更新建议（Dispatcher 提交）
   → 结束（上下文丢弃）
 ```
 
@@ -157,7 +157,7 @@ Dispatcher 合并多个任务的建议后**串行**写根 `state.json`：同一�
 ✅ 每个 Skill:
    1. 启动（/clear 后的 fresh context）
    2. 读 .project-knowledge/runtime/state.json（只读，了解当前状态）
-   3. 读 artifact 文件（PLAN.md / context-package.json / diff）
+   3. 读 artifact 文件（PLAN-<task_id>.md / context-package.json / diff）
    4. 执行（进度写 .sessions/<task_id>/<skill>/state.json）
    5. 写项目级 artifact 文件 + 追加终态 timeline
    6. 产出 State 更新建议（由 Dispatcher 提交根 state.json）

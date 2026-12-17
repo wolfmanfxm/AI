@@ -11,7 +11,7 @@ description: >
 
 # Architect
 
-> 需求 → 技术选型 → 模块设计 → API 契约 → ARCHITECTURE.md
+> 需求 → 技术选型 → 模块设计 → API 契约 → `ARCHITECTURE-<task_id>.md`
 > 遵循 [workflow-protocol](../../workflow-protocol/SKILL.md) — stages 声明 + prompts 业务逻辑
 
 ## 核心原则
@@ -54,7 +54,7 @@ description: >
 |--------|------|--------|
 | 0 | `context.json` | 从 architecture 知识（Context Resolver 注入） 提取 |
 | 1 | architecture 知识（Context Resolver 注入） | 标注"未分析" |
-| 2 | `PLAN.md`，若存在必读 | 标注"⚠️ 无规划" |
+| 2 | `PLAN-<task_id>.md`，若存在必读 | 标注"⚠️ 无规划" |
 | 3 | 上游源码 | 标注"⚠️ 未核实" |
 
 ## 工作流

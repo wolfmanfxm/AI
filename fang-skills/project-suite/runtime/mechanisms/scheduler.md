@@ -1,7 +1,7 @@
 # Scheduler v2.0
 
-> 调度顺序已迁移至机器可读配置。本文件保留为设计文档。
-> **配置入口：** `runtime/config/scheduler.yaml`（仅 `skill_order`；不声明并行 / 重试 / 门禁阈值）
+> Skill 排序参考已迁移至机器可读配置。本文件保留为设计文档。
+> **配置入口：** `runtime/config/scheduler.yaml`（仅 `skill_order`；**routing-reference 人读排序参考，非运行时调度入口**——没有 Skill/generate-registry 读取它来路由；不声明并行 / 重试 / 门禁阈值）
 > **编排协议：** `runtime/protocols/orchestration.md`（User-as-Dispatcher）
 > **用户始终是 Dispatcher。不自动级联。**
 > 续跑 / 重试 / confidence 门禁分别以 [checkpoint.md](checkpoint.md) / [error-recovery.md](error-recovery.md) / [rules.yaml](../config/rules.yaml) 为准。

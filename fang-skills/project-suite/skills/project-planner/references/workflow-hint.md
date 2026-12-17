@@ -1,6 +1,6 @@
 # Workflow Hint 块
 
-PLAN.md 结尾必须附带以下结构，让用户基于信息决策下一步，而非硬编码命令：
+PLAN-<task_id>.md 结尾必须附带以下结构，让用户基于信息决策下一步，而非硬编码命令：
 
 ```markdown
 ## Workflow Hint

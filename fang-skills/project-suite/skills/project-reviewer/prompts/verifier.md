@@ -11,10 +11,10 @@
 
 同一次 fresh-context 运行内，顺序固定：
 
-1. **盲扫**：只读 diff + `PLAN.md > # Acceptance Criteria` + `findConsumers` 结果，
-   找 REVIEW.md 可能漏掉的 BLOCKER 级问题。**此步不得先读 REVIEW.md 草稿**——
+1. **盲扫**：只读 diff + `PLAN-<task_id>.md > # Acceptance Criteria` + `findConsumers` 结果，
+   找 REVIEW-<task_id>.md 可能漏掉的 BLOCKER 级问题。**此步不得先读 REVIEW-<task_id>.md 草稿**——
    先读结论会把 fresh context 锚定成主审查的复读机，盲扫就失效了。
-2. **对照**：再读 REVIEW.md 草稿，逐条判依据是否成立（按 [validation.md](validation.md) 的 `## Checks` 表；V9 的触发判定由主审查在 Validation 阶段给出，本 verifier 只核对产物是否有 `## Independent QA`），并把盲扫新发现标 `Missed`。
+2. **对照**：再读 REVIEW-<task_id>.md 草稿，逐条判依据是否成立（按 [validation.md](validation.md) 的 `## Checks` 表；V9 的触发判定由主审查在 Validation 阶段给出，本 verifier 只核对产物是否有 `## Independent QA`），并把盲扫新发现标 `Missed`。
 
 未命中触发条件时只做第 2 步（原职责）。
 

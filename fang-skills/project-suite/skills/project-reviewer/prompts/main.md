@@ -1,6 +1,6 @@
 # Main Prompt — Reviewer
 
-> 入口 prompt。先做必要性检查，再按五轴审查代码变更，输出分级 REVIEW.md。
+> 入口 prompt。先做必要性检查，再按五轴审查代码变更，输出分级 REVIEW-<task_id>.md。
 
 ## 审查流程
 

@@ -10,7 +10,7 @@
    3. 仍为空 → 请用户提供变更文件列表
    记录清单并在 CHECKPOINT 展示；清单缺失 → 标 `⚠️ 无变更文件清单`，只能按 AC 驱动测试
 1. **Context Resolver** → [Context Resolver](../../../runtime/contracts/context-resolver.md)：查询已有 conventions（测试框架/命名/目录）→ 自动适配
-2. 读 `PLAN.md > # Acceptance Criteria` → 提取每条 AC 为测试目标
+2. 读 `PLAN-<task_id>.md > # Acceptance Criteria` → 提取每条 AC 为测试目标
 3. 检测测试框架：扫描 `package.json` devDependencies（jest/vitest/mocha/playwright）
 4. 定位测试目录和命名约定（从项目现有测试提取，如 `__tests__/` 或 `.test.*` / `.spec.*` 后缀）
 5. CHECKPOINT — 展示测试策略（框架/目录/命名/变更文件清单/AC→用例映射）

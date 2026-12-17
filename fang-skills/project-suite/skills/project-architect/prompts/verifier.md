@@ -23,7 +23,7 @@
 ## Evidence Format
 
 ```yaml
-candidate: ARCHITECTURE-interest-rate.md
+candidate: ARCHITECTURE-task-20261109-interest-rate.md
 verdict: accepted
 confidence: 0.85
 evidence:

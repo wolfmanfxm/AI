@@ -11,7 +11,7 @@
 
 审查 `src/views/order/list.vue`，一个订单列表页。
 
-### 输出（REVIEW.md 摘要）
+### 输出（REVIEW-<task_id>.md 摘要）
 
 #### 🔴 BLOCKER
 
@@ -47,7 +47,7 @@
 
 审查 `src/api/payment.ts`
 
-### 输出（REVIEW.md 摘要）
+### 输出（REVIEW-<task_id>.md 摘要）
 
 #### 🟠 HIGH
 

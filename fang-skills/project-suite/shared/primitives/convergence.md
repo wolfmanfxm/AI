@@ -76,7 +76,7 @@ Convergence（status 由 evidence 决定，非主观）
 
 | 波次元素 | 要求 | 缺失时的行为 |
 |---------|------|-------------|
-| **Outcome** | 波次的产出是什么（可观察的产物，如「PLAN.md 9 模块齐」「3 个测试用例通过」） | 无 Outcome → 不算完成 |
+| **Outcome** | 波次的产出是什么（可观察的产物，如「PLAN-<task_id>.md 9 模块齐」「3 个测试用例通过」） | 无 Outcome → 不算完成 |
 | **Verification** | 如何验证 Outcome 达成（可执行的检查，如 grep / 测试 / 文件存在性） | 无 Verification → 收敛判定退回 insufficient |
 
 **规则**：

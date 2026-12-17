@@ -160,11 +160,11 @@ PS_TASK_ID=task-20261109-order-mgmt /project-generator
 |------|--------|------|
 | Search | `task-registry.sh list` 按 goal 关键词筛任务；`state.json` 的 `history[]` 按 `task_id` 找相关 run | 定位候选任务 |
 | Timeline | 该任务的 `runtime/tasks/<task_id>/pipeline-report.md` / `pipeline-state.json`；无 pipeline 记录时用 `state.json` 的 `history[]` 时间序；需要耗时/成本时才补 `timeline.jsonl` | 还原执行顺序与阻塞 |
-| Details | 按命名约定读 `proposals/PLAN-<task_id>.md`、`reports/{REVIEW,TEST-REPORT,REFACTOR}-<task_id>.md`、`decisions/ARCHITECTURE-<task_id>.md` | 取决策、问题与证据 |
+| Details | 按命名约定读 `proposals/PLAN-<task_id>*.md`、`reports/{REVIEW,TEST-REPORT,REFACTOR}-<task_id>*.md`、`decisions/ARCHITECTURE-<task_id>*.md`（`*` 兼容历史 `-<topic>` 后缀；规范上 ARCHITECTURE / REVIEW 一任务一份） | 取决策、问题与证据 |
 
 边界：
 
-- **项目知识走 Resolver**（`knowledge-index.json` → `context-package.json`）；任务产物 `indexed_by_compiler: false`，Resolver 查不到，必须按 `<task_id>` 命名约定定位。
+- **项目知识走 Resolver**（`knowledge-index.json` → `context-package.json`）；任务级产物所在目录（`proposals/`、`reports/`）不被 Compiler 索引，必须按 `<task_id>` 命名约定定位。`decisions/ARCHITECTURE-<task_id>*.md` 虽会被 Compiler 以 `scope: task` 编入 `guidance` 桶（advisory），History Recall 仍按 `<task_id>` 命名定位任务归属，不依赖 Resolver 检索。
 - `timeline.jsonl` 是指标流（timing / quality），**不是决策记录**；只作耗时/成本的补充，不作历史主索引。
 - `meta.json` 的 `artifacts` 已废弃（无写入者），不要依赖它；产物路径由命名约定推导。
 - 只取与当前问题相关的条目；普通新任务不自动扫描全部历史。

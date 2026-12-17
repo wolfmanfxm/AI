@@ -1,7 +1,10 @@
 # Scheduler Configuration v2.0.0
 #
-# 本文件只承载真实被消费的调度数据：skill_order（路由决策顺序 + 同 Wave tiebreaker）。
-# 消费者：check-conformance.sh G18 / check-consistency.sh L3.5。
+# ⚠️ 定位：routing-reference（人读排序参考），**不是 Runtime 调度入口**。
+#    没有任何 Skill / generate-registry 读取本文件来分发任务；实际路由由
+#    complexity-gate.sh + workflow-library.yaml + capabilities.yaml + 用户（Dispatcher）决定。
+#    本文件仅承载：人类参考的 Skill 排序 + G18 / L3.5 一致性校验数据（防新增/删除 Skill 时名单漂移）。
+#    消费者：check-conformance.sh G18 / check-consistency.sh L3.5。
 #
 # 其余能力不在本文件声明，各自有权威：
 #   - 续跑 / checkpoint   → runtime/mechanisms/checkpoint.md · state-machine.md
@@ -11,9 +14,9 @@
 
 version: "2.0.0"
 
-# ── Skill 路由/调度顺序（从 skill.yaml 迁出，编排层权威）──
-# decision_order = 路由决策顺序（哪个 Skill 先尝试匹配）
-# priority       = 同 Wave 内调度 tiebreaker（值小优先）
+# ── Skill 排序参考（从 skill.yaml 迁出；仅参考数据，不驱动运行时路由）──
+# decision_order = 人读的路由参考顺序（非运行时路由表）
+# priority       = 人读的同组排序 tiebreaker（非并行调度器输入）
 skill_order:
   pipeline-orchestrator: { decision_order: 0, priority: 5 }
   project-analyzer:       { decision_order: 1, priority: 10 }
