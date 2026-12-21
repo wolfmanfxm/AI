@@ -994,17 +994,22 @@ IDKD="$TMP/id-trace"
 mkdir -p "$IDKD/.project-knowledge/proposals"
 cat > "$IDKD/.project-knowledge/proposals/PLAN-task-A.md" <<'EOF'
 # Plan A
-## Tasks
-- id: T-001
-  satisfies: R-001
+
+# Task Breakdown
+- **satisfies:** R-001
 EOF
 cat > "$IDKD/.project-knowledge/proposals/PLAN-task-B.md" <<'EOF'
 # Plan B
-## Scope In
+
+# Scope
+
+**In:**
 - R-001: upload avatar
-## Tasks
+
+# Task Breakdown
+
 #### T-001: do it
-  satisfies: R-001
+- **satisfies:** R-001
 EOF
 bash "$SCRIPT_DIR/check-artifacts.sh" "$IDKD/.project-knowledge" >/dev/null 2>&1 || true
 IDREPORT="$IDKD/.project-knowledge/artifact-consistency-report.md"

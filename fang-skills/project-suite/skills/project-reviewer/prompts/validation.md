@@ -17,6 +17,7 @@
 | V7 | Terminology Drift | 代码中同一概念是否用了多个词（Customer/CustomerInfo/Client 混用），对照 `.project-knowledge/architecture/glossary.md`；**页面/API 命名是否偏离其「产物 artifact」表的 `naming` 前缀**（「退款记录」用了泛化 RefundRecord 而非 glossary 的 `orderRefundRecord`） | 报 `Terminology Drift`，标注统一术语 |
 | V8 | Placement Correctness | **Plan 的 target 决议（module/domain/placement）与实际修改/新建路径是否一致**——Planner 判断正确但 Generator 未遵循时，最终落错目录（如 Plan target 是 `<目标模块>` 但代码落在 `<错误模块>`）。对照 PLAN-<task_id>.md 每个 Task 的「放置决议」字段 vs 实际 diff 文件路径 | 报 `Placement Mismatch`，标注 Plan target vs 实际路径，阻断（视为 BLOCKER，因为落错目录难回退） |
 | V9 | 独立 QA 触发判定 | 按 `## QA Agent` 的触发条件判定是否应跑；命中 → REVIEW-<task_id>.md 存在 `## Independent QA`、Phase A 未读 REVIEW-<task_id>.md 草稿、且由 `Agent`/`Task` 派生的独立执行者完成 | 补跑；无法派生 → 标 `[QA NOT INDEPENDENT: 同上下文替代]`；确实无法跑 → `[QA SKIPPED: 原因]`，不得静默跳过 |
+| V10 | Finding 证据 | BLOCKER / HIGH finding 附直接复现证据（`evidence` 命令+结果 / `reproduction`），无证据者显式标 `UNVERIFIED` + 原因并在 Validation notes 列出 | 补证据；无法复现 → 标 `UNVERIFIED`，不得表述为已确认缺陷 |
 
 ## QA Agent（独立盲扫 + 对照）
 

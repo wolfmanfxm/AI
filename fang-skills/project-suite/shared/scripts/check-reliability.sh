@@ -118,18 +118,46 @@ else
 fi
 
 # ═══ Dimension 3: Stage completion ═══
+# ⚠️ 必须用 JSON 解析而不是 `grep -c '"status": "completed"'`：
+#    合法 JSON 写成紧凑格式 `"status":"completed"` 时 grep 恒为 0，两个快照都数出 0 →
+#    `0 == 0` → False PASS（把真实不一致误判为稳定）。
+#    计数口径按 state.json 的真实 schema（见 runtime/state/state.md）：
+#      history[].status === "completed" + active_tasks.*.status === "completed"（根 status 是项目态，不计）。
+#    解析失败/缺 node → "无法比较"（WARN），绝不当作 0 参与相等比较。
+count_completed() {   # $1=state.json → 数字 | PARSE_ERROR | NO_NODE
+  if ! command -v node >/dev/null 2>&1; then echo "NO_NODE"; return 0; fi
+  node -e '
+    const fs = require("fs");
+    let j;
+    try { j = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); }
+    catch (e) { console.log("PARSE_ERROR"); process.exit(0); }
+    let n = 0;
+    if (Array.isArray(j.history)) n += j.history.filter(h => h && h.status === "completed").length;
+    if (j.active_tasks && typeof j.active_tasks === "object" && !Array.isArray(j.active_tasks)) {
+      n += Object.values(j.active_tasks).filter(t => t && t.status === "completed").length;
+    }
+    console.log(n);
+  ' "$1" 2>/dev/null || echo "PARSE_ERROR"
+}
+
 if [ -f "$STATE_A" ] && [ -f "$STATE_B" ]; then
-  # 不要写 `grep -c X f || echo 0`：零匹配时 grep 已打印 0 且 exit 1，`|| echo 0` 再补一个
-  # → 变量成两行 `0\n0` → `[ "$a" -eq "$b" ]` 报错并**恒落 else**。
-  completed_a=$(grep -c '"status": "completed"' "$STATE_A" 2>/dev/null || true); completed_a=${completed_a:-0}
-  completed_b=$(grep -c '"status": "completed"' "$STATE_B" 2>/dev/null || true); completed_b=${completed_b:-0}
-  if [ "$completed_a" -eq "$completed_b" ]; then
-    green "  ✅ Stage: same completed count ($completed_a)"
-    PASS=$((PASS + 1))
-  else
-    yellow "  ⚠️  Stage: ${completed_a} → ${completed_b} completed (mismatch)"
-    WARN=$((WARN + 1))
-  fi
+  completed_a=$(count_completed "$STATE_A")
+  completed_b=$(count_completed "$STATE_B")
+  case "$completed_a$completed_b" in
+    *PARSE_ERROR*|*NO_NODE*)
+      yellow "  ⚠️  Stage: state.json 无法解析或缺少 node（A:'${completed_a}' B:'${completed_b}'）——**无法比较**，不等于稳定"
+      WARN=$((WARN + 1))
+      ;;
+    *)
+      if [ "$completed_a" -eq "$completed_b" ]; then
+        green "  ✅ Stage: same completed count ($completed_a)"
+        PASS=$((PASS + 1))
+      else
+        yellow "  ⚠️  Stage: ${completed_a} → ${completed_b} completed (mismatch)"
+        WARN=$((WARN + 1))
+      fi
+      ;;
+  esac
 else
   yellow "  ⚠️  Stage: state.json missing"
   WARN=$((WARN + 1))

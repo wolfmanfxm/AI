@@ -30,7 +30,7 @@ trap 'rm -rf "$TMP"' EXIT
 make_normal_snapshot() {
   local d="$1"
   mkdir -p "$d/runtime" "$d/proposals" "$d/decisions"
-  printf '{"confidence": 90, "tasks":{"t":{"status": "completed"}}}\n' > "$d/runtime/state.json"
+  printf '{"confidence": 90, "status": "in_progress", "history": [{"task_id": "task-1", "skill": "project-analyzer", "status": "completed"}], "active_tasks": {"task-1": {"skill": "project-generator", "status": "completed"}}}\n' > "$d/runtime/state.json"
   echo '{"framework":"vue"}' > "$d/context.json"
   echo '{"nodes":[],"edges":[]}' > "$d/graph.json"
   printf '# Plan\n## Goal\nx\n## Scope\ny\n' > "$d/proposals/PLAN-task-20260101-x.md"
@@ -51,6 +51,7 @@ for dim in "Structural" "Confidence" "Stage" "Fixture" "Output sections"; do
   assert_contains "维度已执行：$dim" "$OUT" "$dim"
 done
 assert_contains "Verdict 汇总为 5/5" "$OUT" "Passed:  5/5"
+assert_contains "Stage 按真实 schema 统计 completed（history + active_tasks = 2）" "$OUT" "Stage: same completed count [(]2[)]"
 assert_eq "正常快照 exit 0" "$RC" "0"
 
 # ── 2. 缺失快照：exit 2，不做比较 ─────────────────────────
@@ -116,6 +117,23 @@ echo '{"fixtures":["context.json","graph.json"]}' > "$TMP/mb/snapshot-manifest.j
 echo '{"nodes":[]}' > "$TMP/ma/graph.json"
 OUT="$(bash "$CHECKER" "$TMP/ma" "$TMP/mb" 2>&1)"
 assert_contains "单侧缺失 fixture → missing-in-one-side 1" "$OUT" "missing-in-one-side 1"
+
+# ── 7. Stage completion：紧凑 JSON 与带空格 JSON 等价，不一致必须检出 ──
+echo ""
+echo "【7】Stage completion JSON 空格无关 + 不一致不 False PASS"
+mkdir -p "$TMP/ja" "$TMP/jb"
+printf '{"confidence": 90, "history": [{"status": "completed"}, {"status": "completed"}]}\n' > "$TMP/ja/state.json"
+printf '{"confidence":90,"history":[{"status":"completed"},{"status":"completed"}]}\n' > "$TMP/jb/state.json"
+OUT="$(bash "$CHECKER" "$TMP/ja" "$TMP/jb" 2>&1)"
+assert_contains "紧凑 JSON 与带空格 JSON 得到相同计数（2）" "$OUT" "Stage: same completed count [(]2[)]"
+
+printf '{"confidence":90,"history":[{"status":"completed"}]}\n' > "$TMP/jb/state.json"
+OUT="$(bash "$CHECKER" "$TMP/ja" "$TMP/jb" 2>&1)"
+assert_contains "紧凑 JSON 不一致被检出（2 → 1，不是 False PASS）" "$OUT" "Stage: 2 → 1 completed [(]mismatch[)]"
+
+printf 'not-json\n' > "$TMP/jb/state.json"
+OUT="$(bash "$CHECKER" "$TMP/ja" "$TMP/jb" 2>&1)"
+assert_contains "state.json 无法解析 → 明确「无法比较」" "$OUT" "state\.json 无法解析"
 
 echo ""
 echo "========================================"

@@ -22,4 +22,4 @@
 
 ## 要求
 
-遵循 SKILL.md 中的完整工作流。每个发现必须包含 `file:line` + 问题描述 + 严重度 + 修复建议。
+遵循 SKILL.md 中的完整工作流。每个发现必须包含 `file:line` + 问题描述 + 严重度 + 修复建议 + 证据（`evidence` / `reproduction`；无法复现则标 `UNVERIFIED` + 原因）。

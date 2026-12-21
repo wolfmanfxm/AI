@@ -40,6 +40,15 @@
 | `import _ from 'lodash'` | MEDIUM | 包体积增加 > 100KB → HIGH |
 | 事件监听未在 onUnmounted 清理 | MEDIUM | SPA 频繁进入离开 → HIGH |
 | `as` 强制类型转换无校验 | MEDIUM | 会导致运行时错误 → HIGH |
+| 新增/修改的判定逻辑（check/脚本/路径规则/provider 判断）无正反例测试 | HIGH | - |
+| 新增业务分支逻辑无测试 | MEDIUM | 无法复现为 HIGH 风险路径 → HIGH |
+
+## 证据要求（高严重度）
+
+- **BLOCKER / HIGH 必须带直接复现证据**：可复跑的测试/命令 + 真实结果，或具体复现步骤（输入 → 期望 vs 实际）。格式见 [delivery.md](../prompts/delivery.md)。
+- 无法复现（环境不可用 / 需线上数据 / 成本过高）时，**显式标 `UNVERIFIED` + 原因**，并在 Validation notes 列出；**不得把推测写成已确认缺陷**。
+- 命令与结果必须是真实执行记录；未运行就写「未运行」，不得编造。
+- 有 `UNVERIFIED` 的高严重度 finding 时，审查结论须列出它们，交由用户/QA 决定是否补充验证。
 
 ## 判定原则
 

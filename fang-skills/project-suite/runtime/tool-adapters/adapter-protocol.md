@@ -102,4 +102,12 @@ Provider ✅（`graphify-provider.mjs`）、Provider 自检 ✅（`check-graphif
 
 ## 验证
 
-`shared/scripts/check-drift.sh` 检测 `@adapter:` 引用是否 match registry 定义。未注册的 adapter → WARNING。
+`shared/scripts/check-drift.sh` 做机器可判的部分：
+
+- **Drift 6（引用解析）**：所有 `@adapter:<domain>.<operation>` 引用必须解析到 registry 中真实存在的 domain **和 operation**；未注册 → DRIFT（exit 1）。
+- **Drift 7（Seam 验收）**：按本表逐 operation 判定 Consumer 维度——
+  - 有 `@adapter:` 消费 → 计入「正式已消费」；
+  - `optional: true` 且无消费 → 判 `Optional/POC`，不计入正式能力（不报错）；
+  - 非 optional 且无消费 → ⚠️「声明未消费」（WARN）：补 Consumer 或标 optional 后才算正式能力。
+- **Integration Test 不由脚本判定**（无法静态证明 Consumer 经 Provider 拿到有效结果）：由端到端自检/eval 提供证据，脚本不打印无依据的 ✅。
+- 自检：`shared/scripts/check-drift-selftest.sh`（正向 fixture + operation 级错误引用 + registry 不可解析三例，证明检查器双向有判别力）。

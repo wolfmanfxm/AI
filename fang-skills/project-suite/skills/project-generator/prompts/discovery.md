@@ -9,16 +9,22 @@
    - 恰有一个 active 任务、且与本次 PLAN / 需求相符 → 使用（打印一行确认）
    - 恰有一个 active 任务、但本次需求属于另一件事 → `AskUserQuestion` 继续旧任务 / 新建任务
    - 无法匹配且无 active 任务 → 记下待建 goal，由收尾的 `runtime-run.sh start --new-task --goal ... --slug "generator-<timestamp>"` 创建，收尾报告标注 `⚠️ 无上游任务，已自动建任务`
-   - **task_id 未确定前不读 context-package、不写任何文件**
+   - 记下解析结果属于 **Existing Task**（已解析到 task_id）还是 **Pending New Task**（task_id 尚未创建）：两者任务级读取时机不同
+   - **task_id 未确定前不读任务级路径、不写任何文件**
 
-1. **Context Resolver** → [Context Resolver](../../../runtime/contracts/context-resolver.md)：读 `runtime/tasks/<task_id>/context-package.json` → 拿 rules[]/knowledge[]/guidance[]/recommendations[]
+1. **Context Resolver** → [Context Resolver](../../../runtime/contracts/context-resolver.md)：按 Task Resolution 结果分支
+   - **Existing Task**：读 `runtime/tasks/<task_id>/context-package.json` → 拿 rules[]/knowledge[]/guidance[]/recommendations[]
+   - **Pending New Task**：`runtime/tasks/<task_id>/` 尚不存在 → **不读任务级路径**；标 `⚠️ DEGRADED` 只读项目级知识（下条 Fallback 的 blocking/advisory 规则同样适用），待 Step 10 `start` 返回 task_id 后再读当前 Task 的 Context Package / PLAN / ARCHITECTURE
    - 🔴 包内 `taskId` 必须等于当前 task_id；不一致 → 拒绝消费（别的任务的知识包）
    - **Fallback（Knowledge Context unavailable）**：若本任务包缺失 → 标 `⚠️ DEGRADED`，按 Compiler 同序判定 scope 后降级直读（**禁止**升级 advisory 为硬约束，**禁止**读根级 legacy `context-package.json`）：
      - **scope 判定与 Compiler 一致**：先看 frontmatter `scope:`；未写时文件名 `ARCHITECTURE-*` 判 task，其余判 project
      - **blocking（硬约束，违反即错）**：`.project-knowledge/rules/` 全部 + `.project-knowledge/decisions/` 中 scope=project 的文件
      - **advisory（参考建议，非强制）**：`.project-knowledge/experience/`、`.project-knowledge/playbooks/` + scope=task 的 decisions——**只读当前 Task 的 `ARCHITECTURE-<task_id>.md`**，不扫其他 Task 的历史决策（其他 Task 的留给 History Recall）
 
-2. **Load current task Architecture Artifact** — Task Resolution 后直接读取 `.project-knowledge/decisions/ARCHITECTURE-<task_id>.md`（若存在，`@adapter:filesystem.read` / 直接 Read）；它是当前 Task 的架构决策依据，属于 Task Artifact，不依赖 Context Package（即使知识包早于该文件生成也必须读）。不存在 → 标注 `⚠️ 无架构约束`，继续执行。
+2. **Load current task Architecture Artifact** — `.project-knowledge/decisions/ARCHITECTURE-<task_id>.md`（若存在，`@adapter:filesystem.read` / 直接 Read）；它是当前 Task 的架构决策依据，属于 Task Artifact，不依赖 Context Package（即使知识包早于该文件生成也必须读）。
+   - **Existing Task**：Task Resolution 后直接读取当前 task_id 的 Architecture，且只读当前 Task
+   - **Pending New Task**：task_id 尚未创建 → **此步不读**；待 Step 10 `start` 返回 task_id 后读取当前 Task 的 Architecture
+   - 不存在 → 标注 `⚠️ 无架构约束`，继续执行。**不得**读取其他 Task 的 `ARCHITECTURE-*`
 
 3. **Load blocking rules** — context-package.json 的 rules[]（type=rule + project-scope decision）→ 生成时必须遵守，违反即错。
 
@@ -49,10 +55,19 @@
    ```
    → 输出 `TASK_ID` / `RUN_ID` / `STARTED_AT`，写入本次运行上下文。
 
+11. **Task-scoped 读取（仅 Pending New Task）** — `start` 返回 `task_id` 后，才可以读取当前 Task 的
+    Context Package（`runtime/tasks/<task_id>/context-package.json`，缺失按 Step 1 Fallback 降级）、
+    `PLAN-<task_id>.md`、`ARCHITECTURE-<task_id>.md`（若存在；不存在标 `⚠️ 无架构约束`）。
+    **不得**读取其他 Task 的 Architecture / Context Package / PLAN。
+
+12. **写 Discovery confirmed 标记** — 写 `runtime/tasks/<task_id>/manifest-project-generator.json`（已有则更新）：
+    `task_id`、`status: confirmed`、`generatedBy: project-generator`、`extends.discovery: { status: confirmed, confirmedAt: <ISO8601> }`
+    —— Recovery 只在四条件同时满足时才跳过信息收集（见 [discovery 模板](../../../workflow-protocol/references/stage-templates/discovery.md)）。
+
 ## Exit
 
 - 用户确认改动范围（文件清单 + 预估行数 + REUSE 标注）
-- `runtime/tasks/<task_id>/manifest-project-generator.json` status = confirmed
+- `runtime/tasks/<task_id>/manifest-project-generator.json` status = confirmed（含 `task_id` + `extends.discovery: { status: confirmed, confirmedAt }`）
 - `TASK_ID` / `RUN_ID` 已确定（`runtime-run.sh start` 已执行）
 
 ## Failure

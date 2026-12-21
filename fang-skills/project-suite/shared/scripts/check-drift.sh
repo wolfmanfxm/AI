@@ -7,7 +7,9 @@
 #   2. SKILL.md description vs produces —— 描述声明的能力是否超出 produces
 #   3. Referenced files still exist — prompt/reference 链接是否死链
 #   4. Stage count vs template — 阶段数是否在合理区间
-#   5. @adapter 引用 vs adapter-registry
+#   5. @adapter 引用 vs adapter-registry（domain + operation 级解析，错误 → DRIFT）
+#   6. Capability Seam 验收的 Consumer 维度：optional 无消费 → POC；formal 无消费 → 声明未消费（WARN）
+#      （Integration Test 无法静态判定，不打印无依据的 ✅）
 #
 # ⚠️ Drift 1/2/5 都曾是无依据的假检查：Drift 1/5 在没有任何比对的情况下打印 ✅，
 #    Drift 2 只取到 `description: >` 这一行、关键词永不命中。现三者要么真查、要么明确降级为
@@ -20,7 +22,8 @@ set -euo pipefail
 trap 'echo -e "\033[31m  ❌ Internal checker error — 未保护命令在 set -e 下返回非 0\033[0m" >&2; exit 2' ERR
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SUITE_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SKILLS_DIR="$SUITE_ROOT/skills"
+SKILLS_DIR="${DRIFT_SKILLS_DIR:-$SUITE_ROOT/skills}"
+ADAPTER_REGISTRY="${DRIFT_ADAPTER_REGISTRY:-$SUITE_ROOT/runtime/tool-adapters/adapter-registry.yaml}"
 
 red() { echo -e "\033[31m$1\033[0m"; }
 yellow() { echo -e "\033[33m$1\033[0m"; }
@@ -139,18 +142,89 @@ for skill_dir in "$SKILLS_DIR"/*/; do
 done
 
 echo "========================================"
-# Drift 6: @adapter references vs registry
-adapter_refs=$(grep -roh '@adapter:[a-z]*\.[a-z]*' skills/ --include="*.md" 2>/dev/null | sort -u || true)
+echo " Adapter Capability Seam Checks (Drift 6-7)"
+echo "========================================"
+
+# 解析 adapter-registry.yaml 的 operation 清单（零依赖：awk，不引入 yq）。
+# 输出每行：<domain>.<operation> <formal|optional>
+list_ops() {
+  awk '
+    /^  [a-zA-Z_][a-zA-Z0-9_-]*:/ { domain=$1; sub(/:$/, "", domain); in_ops=0; next }
+    /^    operations:/            { in_ops=1; next }
+    in_ops && /^    [a-zA-Z_]/    { in_ops=0 }
+    in_ops && /^      [a-zA-Z_][a-zA-Z0-9_-]*:/ {
+      op=$1; sub(/:$/, "", op)
+      kind = ($0 ~ /optional:[[:space:]]*true/) ? "optional" : "formal"
+      if (domain != "") print domain "." op " " kind
+    }
+  ' "$ADAPTER_REGISTRY" 2>/dev/null || true
+}
+OPS="$(list_ops)"
+if [ -z "$OPS" ]; then
+  # 解析失败必须响亮失败：否则下面的 seam 检查会在空清单上静默输出 ✅（假检查）。
+  echo "  ❌ 无法从 $ADAPTER_REGISTRY 解析 operations —— seam 检查失效，拒绝给出结论"
+  DRIFT_COUNT=$((DRIFT_COUNT+1))
+fi
+
+# Drift 6: @adapter references resolve to a registered domain.**operation**。
+# ⚠️ 旧版只查 domain 是否存在，且 mismatch 从不计入 DRIFT_COUNT —— 写错的 operation 既报不出也不阻断。
+#    （对齐 SUITE_SPEC §0.1 Runtime Reachability：声明必须能沿真实执行路径找到入口。）
+adapter_refs=$(grep -rohE '@adapter:[a-z_]+\.[a-z_]+' "$SKILLS_DIR" --include="*.md" 2>/dev/null | sort -u || true)
 adapter_mismatch=0
 for ref in $adapter_refs; do
-  domain=$(echo "$ref" | sed 's/@adapter://' | cut -d. -f1)
-  if ! grep -q "$domain:" runtime/tool-adapters/adapter-registry.yaml 2>/dev/null; then
-    echo "  ❌ Unregistered adapter: $ref"
+  target="${ref#@adapter:}"
+  if ! printf '%s\n' "$OPS" | awk '{print $1}' | grep -qx -- "$target"; then
+    echo "  ❌ Unregistered adapter reference: $ref（domain.operation 不在 adapter-registry.yaml）"
     adapter_mismatch=$((adapter_mismatch+1))
+    DRIFT_COUNT=$((DRIFT_COUNT+1))
   fi
 done
-if [ "$adapter_mismatch" -eq 0 ]; then
-  [ -n "$adapter_refs" ] && echo "  ✅ All @adapter: references match registry ($(echo "$adapter_refs" | wc -l | tr -d ' ') unique)" || echo "  ℹ️  No @adapter: refs yet (P0-P2 migration pending)"
+if [ "$adapter_mismatch" -eq 0 ] && [ -n "$adapter_refs" ]; then
+  echo "  ✅ All @adapter: references resolve to registered operations ($(printf '%s\n' "$adapter_refs" | wc -l | tr -d ' ') unique)"
+  PASS=$((PASS+1))
+elif [ -z "$adapter_refs" ]; then
+  echo "  ℹ️  No @adapter: refs yet (P0-P2 migration pending)"
+fi
+
+# Drift 7: Capability Seam 验收的机器可判维度（见 runtime/tool-adapters/adapter-protocol.md）——
+#   Contract + Provider 由「已注册」体现；Consumer 由 skills 中真实 @adapter:<domain>.<op> 引用体现。
+#   规则：
+#     - optional operation 无 Consumer → Optional/POC，不计入正式能力（不报错，这正是 Graphify 的定位）
+#     - formal operation 无 Consumer   → ⚠️ 声明未消费：不是「已接入的正式能力」，应补 Consumer 或标 optional
+#   第 4 项 Integration Test 无法静态判定：不打印无依据的 ✅，由端到端自检/eval 提供证据。
+seam_consumed=0; seam_optional=0; seam_unconsumed=0
+DOMAINS=$(printf '%s\n' "$OPS" | awk '{print $1}' | cut -d. -f1 | sort -u || true)
+while read -r domain; do
+  [ -n "$domain" ] || continue
+  optional_list=""
+  unconsumed_list=""
+  # ⚠️ pipefail 下 grep 无匹配返回 1，会经 set -e 中止整个脚本 → 必须 `|| true` 接住（计数仍是 0）。
+  op_kinds=$(printf '%s\n' "$OPS" | grep -E "^${domain}\." || true)
+  while read -r target kind; do
+    [ -n "$target" ] || continue
+    op="${target#*.}"
+    consumers=$( { grep -rlE "@adapter:${domain}\.${op}([^a-zA-Z0-9_]|$)" "$SKILLS_DIR" --include="*.md" 2>/dev/null || true; } | wc -l | tr -d ' ' )
+    if [ "${consumers:-0}" -gt 0 ]; then
+      seam_consumed=$((seam_consumed+1))
+    elif [ "$kind" = "optional" ]; then
+      seam_optional=$((seam_optional+1))
+      optional_list="${optional_list:+$optional_list, }${op}"
+    else
+      seam_unconsumed=$((seam_unconsumed+1))
+      unconsumed_list="${unconsumed_list:+$unconsumed_list, }${op}"
+      WARN=$((WARN+1))
+    fi
+  done <<EOF
+$op_kinds
+EOF
+  [ -n "$optional_list" ] && echo "  ℹ️  Optional/POC（无 Consumer，不计入正式能力）：${domain}(${optional_list})"
+  [ -n "$unconsumed_list" ] && echo "  ⚠️  声明未消费（补 Consumer 或标 optional 后才算正式能力）：${domain}(${unconsumed_list})"
+done <<EOF
+$DOMAINS
+EOF
+if [ -n "$OPS" ]; then
+  echo "  Seam 状态：正式已消费 ${seam_consumed} · Optional/POC ${seam_optional} · 声明未消费 ${seam_unconsumed}"
+  echo "  ℹ️  Integration Test（Consumer 经 Provider 拿到有效结果）无法静态判定，须由端到端自检/eval 提供证据"
 fi
 
 echo " Summary"
@@ -164,6 +238,9 @@ if [ "$DRIFT_COUNT" -gt 0 ]; then
   yellow "⚠️  DRIFT DETECTED — ${DRIFT_COUNT} potential contract drift(s)"
   echo "   Review the warnings above and update skill.yaml/SKILL.md to match."
   exit 1
+elif [ "$WARN" -gt 0 ]; then
+  yellow "⚠️  NO BLOCKING DRIFT — 0 contract drift(s), but ${WARN} warning(s) above need review（如声明未消费的 adapter operation）"
+  exit 0
 else
   green "✅ NO DRIFT — contracts match implementation"
   exit 0

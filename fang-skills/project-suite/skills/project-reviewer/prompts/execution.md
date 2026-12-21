@@ -40,11 +40,26 @@
 
 > 可选输入对照：discovery 若加载了 `ARCHITECTURE-<task_id>.md` → 架构轴逐条对照架构决策（模块边界/接口契约/选型），违反标 BLOCKER/HIGH；若加载了 `TEST-REPORT-<task_id>.md` → 正确性轴结合测试结果评估回归风险；TEST-REPORT 中已登记但无直接测试/验证证据（`UNTESTED`）或未登记（`[REPORT GAP]`）的改动路径标 `⚠️ 缺少直接测试/验证证据`（V7 是证据登记契约，不评价覆盖率）。
 
+> **新增/修改的判定逻辑要有可判别的测试**：条件分支、脚本判定、路径规则、provider 关系判断，至少带**一个正向和一个负向**用例（fixture/selftest），证明判据既放过正确输入、也抓住错误输入。只有 happy path 或只跑现有测试 → 正确性轴标 🟠 HIGH（无法判别失效的检查本身就是缺陷）。写法参考 `shared/scripts/check-reliability-selftest.sh`、`check-io-connectivity.sh` 的 fixture 自检。
+
 ### 3. AC 对照
 
 逐条验证 `# Acceptance Criteria` → 标注 ✅/❌/⚠️。不能验证的（主观描述）→ 标注 ⚠️ + 原因。
 
 每个 finding（`F-xxx`）标注 `against: AC-xxx` —— 指向它违反的 AC，供 check-artifacts.sh 做 F→AC 追溯。
+
+### 3.1 Finding 证据（复现优先于推测）
+
+每个 finding 除 `file:line` + `against: AC-xxx` + 严重级外，必须带证据字段（格式见 [delivery.md](delivery.md)）：
+
+- `evidence`：直接证据——可复跑的测试/命令 + 真实结果（`type: test | command | grep | trace`、`command`、`result`）
+- `reproduction`：具体复现步骤（输入 / 调用路径 / 期望 vs 实际）
+
+约束：
+
+- **BLOCKER / HIGH 必须带直接复现证据**；无法复现（环境不可用 / 需线上数据等）时显式标 `UNVERIFIED` 并写明原因，在 Validation notes 记录——**不得把推测表述为已确认缺陷**。
+- MEDIUM / LOW 允许无复现，但推断性结论同样标 `UNVERIFIED`。
+- 命令与结果必须是真实执行记录，不得编造；未运行就写「未运行」。
 
 ### 4. Scope 边界检查
 

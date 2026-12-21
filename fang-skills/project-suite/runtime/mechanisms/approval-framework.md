@@ -8,10 +8,18 @@
 | Level | Trigger | Action | Logged? |
 |-------|---------|--------|---------|
 | **AUTO_PASS** | confidence ≥ `rules.yaml` 的 `gate.min_confidence_for_pass` | 无需人工确认，直接进入下一阶段 | ✅ 自动记录 |
-| **CHECKPOINT** | Decision Boundary（用户决策会改变结果的地方：Goal/Scope 确认、技术选型、冲突裁决） | `AskUserQuestion` — 用户选"继续"/"调整"/"取消" | ✅ 用户选择写入 approval_log |
+| **CHECKPOINT** | Decision Boundary（用户决策会改变结果的地方：Goal/Scope 确认、技术选型、冲突裁决） | `AskUserQuestion` — 展示**具体动作/产物**，选项为「按此方案执行 / 调整 / 取消」 | ✅ 用户选择写入 approval_log |
 | **GATE** | confidence < `rules.yaml` 的 `gate.requires_review_below` | 强制 Review 后才能继续 | ✅ GATE 触发记录 |
 | **BLOCK** | confidence < `rules.yaml` 的 `gate.blocks_downstream_below` | 拒绝下游执行 | ✅ BLOCK 原因记录 |
 | **MANUAL_OVERRIDE** | 用户主动覆盖 GATE/BLOCK | AskUserQuestion 确认覆盖 | ✅ 覆盖理由记录 |
+
+## 审批粒度（Checkpoint 展示什么）
+
+用户批准的是**具体执行动作**，不是抽象的「继续」：
+
+- CHECKPOINT 的 `AskUserQuestion` 必须列出：将要执行的**动作**（改动哪些文件 / 做什么操作 / 范围）与**产物**（写入路径 / 预期结果），以及关键风险或不可逆点。
+- 选项语义为「按此方案执行 / 调整 / 取消」；不得只给没有载荷的「继续」。
+- 用户选「按此方案执行」时，批准的对象就是问题里展示的那组动作；问题为空泛描述时不得记为已批准，须先补全具体动作再问。
 
 ## 审批日志格式
 

@@ -69,6 +69,10 @@ Pending New Task:
 ```
 
 > 本规则适用于模板的所有消费者；不改变 Task 创建机制，也不要求 Orchestrator/Dispatch 之外引入新引擎。
+>
+> **Skill 的 Discovery Actions 必须按此二分**：Existing Task 的 task-scoped 读取在 Task Resolution 之后；
+> Pending New Task 的 Context Package / PLAN / ARCHITECTURE 读取必须放在 `runtime-run.sh start` 成功之后
+> （作为 start 之后的显式步骤），不得前置到登记之前。无 task_id 时不得读取其他 Task 的 Architecture / Context Package。
 
 ## Standard Contract
 
@@ -77,11 +81,39 @@ Pending New Task:
 | Entry  | 用户触发 {skill_name} 需求（匹配触发词） |
 | Input  | 参见 skill.yaml `interface.inputs` — P0 缺失则 BLOCKED |
 | Output | **当前 Skill 定义的 Discovery 输出**（通常为 `runtime/tasks/<task_id>/manifest-<skill>.json` 的 discovery checkpoint）+ 阶段确认产物（如任务级 `analysis-config.json` 草稿）。`runtime/tasks/<task_id>/discovery.json` **仅属于 Analyzer**，不是通用 Discovery 契约 |
-| Recovery | 读**当前 Skill 的实际 Discovery 产物**（`runtime/tasks/<task_id>/manifest-<skill>.json`；Analyzer 为 `discovery.json`）→ 若已存在 → 跳过信息收集，直入 CHECKPOINT |
+| Recovery | 读**当前 Skill 的实际 Discovery 产物**（`runtime/tasks/<task_id>/manifest-<skill>.json`；Analyzer 为 `discovery.json`）。**不得仅凭文件存在就跳过**：只有同时满足下节「Discovery confirmed 标记」四条件才跳过信息收集；否则重新走 Discovery（已有确认值展示给用户复核） |
 
 > ⚠️ Discovery **不写项目级 `manifest.json` / `analysis-config.json`**：
 > 前者的 status 反映知识库状态（不是某次运行的阶段），后者是长期用户配置。
 > 一次探针/取消不得改写它们；配置草稿在 Delivery 由 `analysis-config-merge.mjs` 合并（带备份）。
+
+## Discovery confirmed 标记（Recovery 依据）
+
+用户确认 Discovery 输入（Goal / Scope / 范围 / 模式）后、进入下一阶段前，Skill 写/更新
+`runtime/tasks/<task_id>/manifest-<skill>.json`，最小阶段标记：
+
+```json
+{
+  "task_id": "task-20261109-user-approval",
+  "status": "confirmed",
+  "generatedBy": "project-planner",
+  "extends": {
+    "discovery": {
+      "status": "confirmed",
+      "confirmedAt": "2026-11-09T10:00:00Z"
+    }
+  }
+}
+```
+
+**Recovery 只有同时满足以下四条件才跳过信息收集，直入 CHECKPOINT**：
+
+1. `task_id` 匹配（manifest 路径在 `runtime/tasks/<task_id>/` 下，且 manifest 内 `task_id` 一致）
+2. `generatedBy` 匹配当前 Skill
+3. `extends.discovery.status === "confirmed"` 且 `confirmedAt` 非空
+4. 用户本次没有提出需要重新确认的 Goal / Scope 变化（不确定 → 重新确认）
+
+任一不满足 → 不跳过，重新走 Discovery（已有内容展示给用户复核）。不新增 Discovery JSON、不新增 Recovery Engine。
 
 ## Custom Fields (Skill Must Provide)
 

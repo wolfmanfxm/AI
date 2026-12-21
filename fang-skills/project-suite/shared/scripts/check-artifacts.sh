@@ -144,9 +144,18 @@ if compgen -G "$KNOWLEDGE_DIR/proposals/PLAN*.md" > /dev/null 2>&1; then
     fi
     task_orphans=0
 
-    # 定义：R-xxx: 形式（Scope In 列表项）；引用：satisfies: R-xxx
-    defined_reqs=$(grep -oE "R-[0-9]{3}:" "$plan" 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
-    referenced_reqs=$(grep -oE "satisfies:.*R-[0-9]{3}" "$plan" 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
+    # 定义识别一律绑定到 PLAN 的**结构化位置**（见 task-breakdown.md 模板），
+    # 不能对整份 PLAN 做 `grep -oE "D-xxx|AC-xxx"` —— Context 或正文里提一次就会被当成已定义 → False PASS。
+    #   引用识别用 `[^:]*:` 容忍 markdown 粗体（模板有 `- **satisfies:** R-001`）。
+
+    # 定义：`# Scope` 的 Scope In 列表项 `- R-xxx:`；引用：`satisfies: R-xxx`
+    defined_reqs=$(awk '
+      /^# Scope[[:space:]]*$/ { f=1; next }
+      /^# / { f=0 }
+      /^\*\*Out:\*\*/ { f=0 }
+      f && /^[[:space:]]*- R-[0-9][0-9][0-9]:/ { print }
+    ' "$plan" 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
+    referenced_reqs=$(grep -oE "satisfies[^:]*:.*R-[0-9]{3}" "$plan" 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
     for req in $referenced_reqs; do
       if ! printf '%s\n' "$defined_reqs" | grep -qx "$req"; then
         echo "- ⚠️ [Task $label] Task 的 satisfies 引用 $req，但本 Task 的 PLAN 未定义该 Requirement（无 R-xxx: 列表项）" >> "$REPORT"
@@ -154,9 +163,13 @@ if compgen -G "$KNOWLEDGE_DIR/proposals/PLAN*.md" > /dev/null 2>&1; then
       fi
     done
 
-    # 定义：#### T-xxx: 详情头；引用：verifies: T-xxx（AC）
-    defined_tasks=$(grep -oE "#### T-[0-9]{3}:" "$plan" 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
-    referenced_tasks=$(grep -oE "verifies:.*T-[0-9]{3}" "$plan" 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
+    # 定义：`# Task Breakdown` 内的 `#### T-xxx:` 任务标题；引用：`verifies: T-xxx`（AC）
+    defined_tasks=$(awk '
+      /^# Task Breakdown[[:space:]]*$/ { f=1; next }
+      /^# / { f=0 }
+      f && /^#### T-[0-9][0-9][0-9]:/ { print }
+    ' "$plan" 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
+    referenced_tasks=$(grep -oE "verifies[^:]*:.*T-[0-9]{3}" "$plan" 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
     for task in $referenced_tasks; do
       if ! printf '%s\n' "$defined_tasks" | grep -qx "$task"; then
         echo "- ⚠️ [Task $label] AC 的 verifies 引用 $task，但本 Task 的 PLAN 未定义该 Task（无 #### T-xxx: 详情头）" >> "$REPORT"
@@ -164,10 +177,14 @@ if compgen -G "$KNOWLEDGE_DIR/proposals/PLAN*.md" > /dev/null 2>&1; then
       fi
     done
 
-    # 定义：D-xxx（本 Task 的 PLAN）；引用：implements: D-xxx（本 Task 的 ARCHITECTURE）
-    defined_decisions=$(grep -oE "D-[0-9]{3}" "$plan" 2>/dev/null | sort -u || true)
+    # 定义：`# Decision` 表第一列 `| D-xxx |`；引用：`implements: D-xxx`（本 Task 的 ARCHITECTURE）
+    defined_decisions=$(awk '
+      /^# Decision[[:space:]]*$/ { f=1; next }
+      /^# / { f=0 }
+      f && /^\|[[:space:]]*D-[0-9][0-9][0-9][[:space:]]*\|/ { print }
+    ' "$plan" 2>/dev/null | grep -oE "D-[0-9]{3}" | sort -u || true)
     if [ "${#arch_files[@]}" -gt 0 ]; then
-      referenced_decisions=$(cat "${arch_files[@]}" 2>/dev/null | grep -oE "implements:.*D-[0-9]{3}" | grep -oE "D-[0-9]{3}" | sort -u || true)
+      referenced_decisions=$(cat "${arch_files[@]}" 2>/dev/null | grep -oE "implements[^:]*:.*D-[0-9]{3}" | grep -oE "D-[0-9]{3}" | sort -u || true)
     else
       referenced_decisions=""
     fi
@@ -178,10 +195,14 @@ if compgen -G "$KNOWLEDGE_DIR/proposals/PLAN*.md" > /dev/null 2>&1; then
       fi
     done
 
-    # 定义：AC-xxx（本 Task 的 PLAN）；引用：against: AC-xxx（本 Task 的 REVIEW）
-    defined_acs=$(grep -oE "AC-[0-9]{3}" "$plan" 2>/dev/null | sort -u || true)
+    # 定义：`# Acceptance Criteria` 表第一列 `| AC-xxx |`；引用：`against: AC-xxx`（本 Task 的 REVIEW）
+    defined_acs=$(awk '
+      /^# Acceptance Criteria[[:space:]]*$/ { f=1; next }
+      /^# / { f=0 }
+      f && /^\|[[:space:]]*AC-[0-9][0-9][0-9][[:space:]]*\|/ { print }
+    ' "$plan" 2>/dev/null | grep -oE "AC-[0-9]{3}" | sort -u || true)
     if [ "${#review_files[@]}" -gt 0 ]; then
-      referenced_acs=$(cat "${review_files[@]}" 2>/dev/null | grep -oE "against:.*AC-[0-9]{3}" | grep -oE "AC-[0-9]{3}" | sort -u || true)
+      referenced_acs=$(cat "${review_files[@]}" 2>/dev/null | grep -oE "against[^:]*:.*AC-[0-9]{3}" | grep -oE "AC-[0-9]{3}" | sort -u || true)
     else
       referenced_acs=""
     fi

@@ -522,3 +522,35 @@ Graphify Provider → Project Reviewer → Symbol Impact / Callers 查询
 - Graphify 文档说明 `limitations[].scope = "file-impact"` 是图级限制作用到该能力，非单文件缺陷；
   `adapter-protocol.md` 明确 Capability Seam 验收四项缺一不可（Contract + Provider + Consumer +
   Integration Test），Graphify 因缺 Consumer 保持 Optional。
+
+### G9 — Seam 机器校验 + Finding 证据（2026-12-21）
+
+- `check-drift.sh`：Drift 6 改为 **domain + operation 级**引用解析，mismatch 真正计入 DRIFT_COUNT
+  （修「只查 domain、报了不阻断」）；新增 Drift 7 按 `adapter-protocol.md` 的 Capability Seam 规则
+  输出 Consumer 维度状态（正式已消费 / Optional-POC / 声明未消费 WARN）；Integration Test 不打印无依据的 ✅。
+  新增 `check-drift-selftest.sh`（正向 fixture + operation 级错误引用 + registry 不可解析三例）。
+- Reviewer finding 增加 `evidence`（可复跑命令+结果）/ `reproduction` / `UNVERIFIED` 标记；
+  BLOCKER/HIGH 须带直接复现证据或显式标 `UNVERIFIED`（execution §3.1、delivery 模板、severity-guide、validation V10、main）。
+- Reviewer 测试标准：新增/修改的判定逻辑（check/脚本/路径规则/provider 判断）须有正向 + 负向
+  用例，只有 happy path → 正确性轴 HIGH（execution §2；severity-guide 速查行）。
+- `approval-framework.md`：CHECKPOINT 必须展示**具体动作/产物**与不可逆点，选项为「按此方案执行 / 调整 / 取消」，
+  不得只给抽象「继续」。
+
+### G10 — Validator / 契约 / 时序收尾（2026-12-21）
+
+- `check-reliability.sh` Dimension 3：改为 Node `JSON.parse` 按真实 `state.json` schema 统计
+  `history[].status === completed` + `active_tasks.*.status === completed`（修紧凑 JSON 下 grep 恒 0 的 False PASS）；
+  解析失败 → 「无法比较」WARN；selftest 新增紧凑/带空格等价、不一致检出、非 JSON 三例。
+- `check-artifacts.sh` §5：定义识别绑定 PLAN 结构化位置（`# Scope` 的 Scope In 列表 / `# Task Breakdown`
+  的 `#### T-xxx:` / `# Decision` 表首列 / `# Acceptance Criteria` 表首列）；引用正则容忍 markdown 粗体；
+  新增 `check-artifacts-selftest.sh`（正文提到 D/AC/R 不算定义 + 结构化正向，8 断言）；
+  `check-task-isolation.sh` §12 fixture 同步改为真实 PLAN 模板格式。
+- Planner：`context.json` / `knowledge-index.json` 由 Required 改为 Optional + DEGRADED
+  （skill.yaml + rules.yaml 同步，`depends_on_inputs` 改为 `[user-request]`；registry 重新生成）。
+- 新 Task Discovery 时序：Planner / Generator 的 task-scoped 读取（Context Package / PLAN / ARCHITECTURE）
+  按 Existing Task vs Pending New Task 分支；Pending New Task 的读取放到 `start` 成功之后（Planner Step 10 / Generator Step 11）。
+- Discovery Recovery：模板新增 `extends.discovery: { status: confirmed, confirmedAt }` 标记与四条件跳过判据；
+  manifest.schema.json 补 `task_id` 与 `extends.discovery` 声明；Planner / Generator Discovery 写入该标记。
+- 残余清理：`adapter-registry.yaml` 删除 `git.commit` operation、补全 git blocklist 与 command-guard 同步；
+  `check-drift.sh` 有 WARN 无 drift 时输出 `NO BLOCKING DRIFT`；`skill-policy.yaml` Analyzer
+  `checkpoint_file` 对齐 `.sessions/<task_id>/project-analyzer/state.json`。

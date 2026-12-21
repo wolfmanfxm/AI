@@ -32,6 +32,10 @@
       "format": "date-time",
       "description": "最后一次 checkpoint 时间"
     },
+    "task_id": {
+      "type": "string",
+      "description": "任务 ID（与 runtime/tasks/<task_id>/ 路径一致；Recovery 校验项）"
+    },
     "projectName": {
       "type": "string",
       "description": "项目名称"
@@ -75,7 +79,15 @@
         "testReportPath": { "type": "string" },
         "reviewPath": { "type": "string" },
         "allOutputs": { "type": "array", "items": { "type": "string" } },
-        "changeSummary": { "type": "string" }
+        "changeSummary": { "type": "string" },
+        "discovery": {
+          "type": "object",
+          "description": "Discovery 阶段确认标记（Recovery 跳过条件，见 workflow-protocol discovery 模板）",
+          "properties": {
+            "status": { "type": "string", "enum": ["pending", "confirmed"] },
+            "confirmedAt": { "type": "string", "format": "date-time" }
+          }
+        }
       }
     },
     "executionLog": {

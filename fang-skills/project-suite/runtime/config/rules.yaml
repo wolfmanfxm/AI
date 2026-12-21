@@ -30,11 +30,11 @@ execution:
         - type: context
           name: context.json
           from: project-analyzer
-          required: true
+          required: false
         - type: knowledge
           name: knowledge-index.json
           from: knowledge-compiler
-          required: true
+          required: false
       recommend:
         - type: knowledge
           name: architecture/overview.md
@@ -45,6 +45,7 @@ execution:
       requires_review_below: 70
       blocks_downstream_below: 40          # <40 → 只输出Goal+Scope, 拒绝完整PLAN
     fallback:
+      on_missing_context: "从 .project-knowledge/ 提取，标注 ⚠️ DEGRADED"
       on_missing_knowledge: 跳过ReuseAnalysis, 标注"⚠️缺少知识库"
 
   project-architect:

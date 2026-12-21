@@ -50,6 +50,9 @@ adapters:
         - "git commit"
         - "git add"
         - "git push"
+        - "git merge"
+        - "git rebase"
+        - "git cherry-pick"
       allowlist:
         - "git status"
         - "git diff"
@@ -60,8 +63,8 @@ adapters:
       status: { tool: Bash, command: git status }
       diff: { tool: Bash, command: git diff }
       log: { tool: Bash, command: git log }
-      commit: { tool: Bash, command: git commit }
       branch: { tool: Bash, command: git branch }
+      # 不注册 git.commit：写操作被 command-guard / git.guard.blocklist 禁止（Skill 不得自行 commit）
 
   network:
     description: 网络请求

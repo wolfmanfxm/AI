@@ -6,7 +6,18 @@
 
 写入 `.project-knowledge/reports/REVIEW-<task_id>.md`（同一任务一份正式 Review Report）：
 
-1. **问题列表**（按 BLOCKER → HIGH → MEDIUM → LOW 排序）—— 每个 finding 分配 `F-xxx` ID，并标注 `against: AC-xxx`（该 finding 违反哪条 AC，无对应 AC 则标 `against: -`）
+1. **问题列表**（按 BLOCKER → HIGH → MEDIUM → LOW 排序）—— 每个 finding 分配 `F-xxx` ID，并标注 `against: AC-xxx`（该 finding 违反哪条 AC，无对应 AC 则标 `against: -`）；附 `evidence`（可复跑命令 + 结果）与 `reproduction`（复现步骤），无法复现时显式标 `UNVERIFIED` + 原因
+
+   Finding 格式：
+
+   ```markdown
+   #### 🔴 F-001 · <一句话问题>
+   - **轴**: 正确性 · **位置**: `src/x.ts:120` · **against**: AC-003
+   - **问题**: <成立条件、影响>
+   - **证据**: `npm test -- auth.test.ts` → failed（或 `UNVERIFIED`：原因）
+   - **复现**: 1. ... 2. ...（期望 vs 实际）
+   - **修复**: <具体可执行建议>
+   ```
 2. **PRAISE**（值得学习的代码）
 3. **AC 对照表**（每条 AC 的 ✅/❌/⚠️ 状态）
 4. **审查结论**（PASS / NEEDS_FIX / BLOCKED）
