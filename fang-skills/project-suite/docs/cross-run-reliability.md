@@ -24,11 +24,31 @@
 
 ## 对比工具
 
-`shared/scripts/check-reliability.sh` — 输入两次运行的 `.project-knowledge/runtime/` 快照，输出可靠性报告。
+`shared/scripts/check-reliability.sh` — 输入两次运行的 `.project-knowledge/` 快照，输出可靠性报告。
 
 ```
+# 推荐：整份复制 .project-knowledge/（保留 runtime 数据 + Fixture 输入）
+cp -r .project-knowledge/ snapshots/run-$(date +%Y%m%d-%H%M%S)/
 bash shared/scripts/check-reliability.sh <snapshot-A-dir> <snapshot-B-dir>
 ```
+
+- `state.json` 兼容两种布局：整份快照（`runtime/state.json`）或仅 `runtime/` 快照（`state.json` 在快照根）。
+- **Fixture 维度**按相对快照根的路径配对比较：
+  - 可选 `<snapshot>/snapshot-manifest.json` 显式声明（推荐，尤其快照只含 `runtime/` 时）：
+    ```json
+    {
+      "schemaVersion": "1.0",
+      "task_id": "task-20261109-interest-rate",
+      "fixtures": [
+        "context.json",
+        "graph.json",
+        "proposals/PLAN-task-20261109-interest-rate.md",
+        "decisions/ARCHITECTURE-task-20261109-interest-rate.md"
+      ]
+    }
+    ```
+  - 未提供 manifest 时自动发现 `context.json` / `graph.json` / `PLAN-*.md` / `ARCHITECTURE-*.md`。
+  - 找不到任何 fixture → 该维度报 ⚠️「无法比较」，不等于稳定。
 
 ## 可靠性契约
 

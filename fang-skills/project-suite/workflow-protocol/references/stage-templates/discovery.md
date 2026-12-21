@@ -50,14 +50,34 @@ Dispatcher 不创建自己的 Run，也不调用 `runtime-run.sh start`；但它
 > task / goal / 范围）。运行登记仍在 Discovery 内完成，**不能**等到 Delivery——否则中途退出
 > 的运行在指标里不存在。
 
+## Task-scoped 读取时序（Existing Task vs Pending New Task）
+
+Task Resolution 解析出的 `task_id` 决定任务级产物路径。**统一 Discovery 流程，不意味着统一 Discovery 产物**——
+Pending New Task 在 `runtime-run.sh start` 返回 task_id 之前没有合法的任务目录，不能假设任务级产物存在。
+
+```
+Existing Task:
+  解析出 task_id → 读取该任务的 task-scoped 产物（runtime/tasks/<task_id>/...）
+
+Pending New Task:
+  用户确认本阶段输入前：
+    - 允许项目级只读探查（.project-knowledge 根、rules/、patterns/、按 scope 判定的项目级 decisions 等）
+    - 不读不写 runtime/tasks/<task_id>/...（task_id 尚未创建）
+  用户确认后 runtime-run.sh start 返回 task_id：
+    - 使用返回的 task_id 解析任务级上下文与产物
+    - 任务级产物不存在 → 按当前 Skill 的 Discovery Fallback 降级并在报告标注（不得静默假读）
+```
+
+> 本规则适用于模板的所有消费者；不改变 Task 创建机制，也不要求 Orchestrator/Dispatch 之外引入新引擎。
+
 ## Standard Contract
 
 | Field | Value |
 |-------|-------|
 | Entry  | 用户触发 {skill_name} 需求（匹配触发词） |
 | Input  | 参见 skill.yaml `interface.inputs` — P0 缺失则 BLOCKED |
-| Output | `runtime/tasks/<task_id>/discovery.json` (status=discover) + 阶段确认产物（如任务级 `analysis-config.json` 草稿） |
-| Recovery | 读 `runtime/tasks/<task_id>/discovery.json` → 若 status=discover 且产物已存在 → 跳过信息收集，直入 CHECKPOINT |
+| Output | **当前 Skill 定义的 Discovery 输出**（通常为 `runtime/tasks/<task_id>/manifest-<skill>.json` 的 discovery checkpoint）+ 阶段确认产物（如任务级 `analysis-config.json` 草稿）。`runtime/tasks/<task_id>/discovery.json` **仅属于 Analyzer**，不是通用 Discovery 契约 |
+| Recovery | 读**当前 Skill 的实际 Discovery 产物**（`runtime/tasks/<task_id>/manifest-<skill>.json`；Analyzer 为 `discovery.json`）→ 若已存在 → 跳过信息收集，直入 CHECKPOINT |
 
 > ⚠️ Discovery **不写项目级 `manifest.json` / `analysis-config.json`**：
 > 前者的 status 反映知识库状态（不是某次运行的阶段），后者是长期用户配置。

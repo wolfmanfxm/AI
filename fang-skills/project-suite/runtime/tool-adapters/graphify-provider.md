@@ -123,6 +123,9 @@ node shared/scripts/graphify-provider.mjs impact       --graph <graph.json> --ta
 
 **范围**：
 - 这是**图级**完整性限制，不表示每个前端文件都直接依赖未解析别名；
+- 机器字段 `limitations[].scope = "file-impact"` 表示「**file-impact 这项能力**受上述图级限制影响」，
+  不是已定位到某个文件的缺陷——不要在消费端把它解读为单文件问题；能力级 `supported` / `partial`
+  仍由具体查询结果决定（见能力矩阵）；
 - 不能仅因为「当前查询没有命中具体的未解析引用」就把结果降级为完整——在缺少目标级归属证据时，保守标记必须保留。
 
 **空结果**：

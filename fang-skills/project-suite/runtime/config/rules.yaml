@@ -53,7 +53,7 @@ execution:
         - type: planning
           name: PLAN-<task_id>.md
           from: project-planner
-          required: true
+          required: false   # 与 skill.yaml / SKILL.md 对齐：可选，存在则读取（Architect 可独立工作）
         - type: context
           name: context.json
           from: project-analyzer

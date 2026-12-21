@@ -987,6 +987,35 @@ assert_eq "含空格路径下持锁写共享资源被 deny" \
 bash "$SCRIPT_DIR/runtime-run.sh" finish "$SP_ROOT" --skill project-analyzer --session-id s1 --status skipped >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------------------
+echo "=== 12. Artifact ID 追溯按 Task 隔离（check-artifacts.sh） ==="
+# 回归：Task A 的 PLAN 引用了自身未定义的 R-001，而 Task B 定义了 R-001 →
+# 旧实现把所有 PLAN 合并进全局集合，判定「全部解析」（False PASS）。
+IDKD="$TMP/id-trace"
+mkdir -p "$IDKD/.project-knowledge/proposals"
+cat > "$IDKD/.project-knowledge/proposals/PLAN-task-A.md" <<'EOF'
+# Plan A
+## Tasks
+- id: T-001
+  satisfies: R-001
+EOF
+cat > "$IDKD/.project-knowledge/proposals/PLAN-task-B.md" <<'EOF'
+# Plan B
+## Scope In
+- R-001: upload avatar
+## Tasks
+#### T-001: do it
+  satisfies: R-001
+EOF
+bash "$SCRIPT_DIR/check-artifacts.sh" "$IDKD/.project-knowledge" >/dev/null 2>&1 || true
+IDREPORT="$IDKD/.project-knowledge/artifact-consistency-report.md"
+assert_eq "Task A 引用自身未定义的 R-001 → 报错（不被 Task B 的 R-001 掩盖）" \
+  "$(grep -c '\[Task task-A\].*R-001' "$IDREPORT" || true)" "1"
+assert_eq "Task B 自身解析通过" \
+  "$(grep -c '\[Task task-B\] ID 引用全部解析' "$IDREPORT" || true)" "1"
+assert_eq "存在孤立 ID 时不得输出全局 'All ID references resolve'" \
+  "$(grep -c 'All ID references resolve' "$IDREPORT" || true)" "0"
+
+# ---------------------------------------------------------------------------
 echo
 if [ "$FAIL" -eq 0 ]; then
   green "TASK ISOLATION: PASS ($PASS checks)"

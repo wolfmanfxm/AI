@@ -78,6 +78,28 @@ Host 解析 → 查 adapter-registry.yaml → 找 provider → 执行。
 1. 在 domain 的 `providers` 加新条目
 2. 现有 Skill 自动获得新 provider（无需修改）
 
+## Capability Seam 验收（Contract + Provider + Consumer + Integration Test）
+
+一个 adapter capability 只有**同时**具备以下四项才算「已接入的正式能力」——**四项缺一不可**：
+
+| 要素 | 含义 | 证据位置 |
+|------|------|---------|
+| **Contract** | registry 声明 operation + 输出契约（supported / partial / reason / limitations 等） | `adapter-registry.yaml` + 对应 provider 契约文档 |
+| **Provider** | 实际可调用的实现（primary / fallback / optional） | 脚本或 MCP Tool；未配置时显式 `supported:false` |
+| **Consumer** | 至少一个 Skill 在 prompt / workflow 中**真实调用**该 operation | `skills/*/prompts/*.md` 中的 `@adapter:<domain>.<operation>` |
+| **Integration Test** | 端到端验证「Consumer 经 Provider 拿到有效结果」的自检（不只是 Provider 单测） | `shared/scripts/check-*.sh`（如 `check-graphify-provider.sh`） |
+
+- 只有 Contract + Provider（+ Provider 自检）而**没有 Consumer** 的，只能标 `Optional` / `Experimental`（POC），
+  **不得**计入「已接入的正式能力」，也不要求其他 Skill 为了「看起来完整」强行接入。
+- 只有 Consumer 声明而缺 Provider 或 Integration Test 的，属于声明型假能力，应移除声明或补齐实现。
+- 从 POC 升级为正式能力：先补一个真实 Consumer 与对比验证（证明它发现了现有能力遗漏的结果），
+  再改 registry 状态为正式并补 Integration Test。
+
+**当前判定 — Graphify**：Contract ✅（`graph` domain 的 `symbol_callers` / `symbol_references` / `symbol_impact`）、
+Provider ✅（`graphify-provider.mjs`）、Provider 自检 ✅（`check-graphify-provider.sh`）、
+**Consumer ❌**（没有 Skill 调用 `@adapter:graph.symbol_*`）→ 保持 `optional: graphify`；
+等真正的 Reviewer Consumer + Integration Test 后再评估正式接入。
+
 ## 验证
 
 `shared/scripts/check-drift.sh` 检测 `@adapter:` 引用是否 match registry 定义。未注册的 adapter → WARNING。

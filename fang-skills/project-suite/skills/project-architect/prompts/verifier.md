@@ -25,7 +25,7 @@
 ```yaml
 candidate: ARCHITECTURE-task-20261109-interest-rate.md
 verdict: accepted
-confidence: 0.85
+confidence: 85
 evidence:
   decisions: 6
   adr_complete: "6/6 (100%)"

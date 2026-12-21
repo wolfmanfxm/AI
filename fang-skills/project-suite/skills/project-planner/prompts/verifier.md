@@ -22,7 +22,7 @@
 ```yaml
 candidate: PLAN-interest-rate-adjustment.md
 verdict: accepted
-confidence: 0.82
+confidence: 82
 evidence:
   sections: { goal: true, scope: true, context: true, reuse: true, decision: 6, tasks: 10, deps: "acyclic", risk: 6, ac: 8 }
   ac_verifiable: "8/8 (100%)"

@@ -42,6 +42,20 @@
 
 ## Decision Record
 
+### Decision 风险分级（生成每个 Decision Record 之前）
+
+按 [SKILL.md 的决策风险分级](../SKILL.md#决策风险分级grill--challenge-条件机制) 先判断风险，再决定追问行为：
+
+| 决策风险 | 行为 |
+|---------|------|
+| **Low** | 正常记录依据（Decision Record）即可，不追问 |
+| **Medium** | 先提出 1~3 个关键 Challenge（质疑选型理由），答完即执行 |
+| **High** | 逐项 Grill 关键假设（等价 Decision Review），记录用户确认与剩余不确定性 |
+
+- 触发条件与 Low/Medium/High 判据以 SKILL.md 的表格为唯一权威，不在此重复定义。
+- Challenge / Grill 的结果写入 Decision Record 的 `reason` 或 `risk`（如「用户确认：… / 剩余不确定性：…」）。
+- confidence 统一使用 **0–100**（与 Delivery Frontmatter / evidence-header 一致）。
+
 每个 ADR 输出标准化 Decision Record：
 
 ```yaml
@@ -55,7 +69,7 @@ decisions:
       - { option: "raw reactive", reason: "缺少 devtools/持久化/模块化" }
     reason: "Vue3 官方推荐, TypeScript 支持优于 Vuex, 项目已有 11 stores"
     evidence: ["package.json: pinia 2.1", "src/stores/ 含 11 stores"]
-    confidence: 0.95
+    confidence: 95
     risk: "无"
     owner: "architect"
 ```

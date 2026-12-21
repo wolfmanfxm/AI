@@ -26,7 +26,7 @@
 ```yaml
 candidate: UserCard.vue
 verdict: accepted
-confidence: 0.88
+confidence: 88
 evidence:
   imports:
     - { path: "@/components/<统一表单封装>", exists: true }

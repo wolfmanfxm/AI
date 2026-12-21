@@ -26,10 +26,6 @@ skills:
     decisions:
       require_resolved: false   # 不强制所有 Decision 在 planner 阶段 resolve
 
-  project-architect:
-    decisions:
-      min_coverage: 100         # 必须 100% resolve PLAN-<task_id>.md 的 Decision
-
   project-generator:
     knowledge:
       require_accepted: true    # 只读 accepted 状态的知识

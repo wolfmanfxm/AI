@@ -49,6 +49,7 @@
 | 任务隔离（串行 A→B→回 A） + 单写者锁 | `shared/scripts/check-task-isolation.sh` |
 | YAML 可解析 | `shared/scripts/check-yaml.sh` |
 | 产物写入路径 / 契约 | `shared/scripts/check-artifacts.sh` |
+| 跨运行可靠性自检（正常 / 缺失 / 异常快照） | `shared/scripts/check-reliability-selftest.sh` |
 | E2E 主链 wiring | `shared/scripts/check-e2e-smoke.sh` |
 
 | Requirement | Status |

@@ -243,6 +243,27 @@ else
   fail "resolver: 带 --task 运行失败"
 fi
 
+# Fail Closed：未指定 task_id 时不得加载任何 task-scope ARCHITECTURE-*。
+# （只跳过「按 taskId 过滤」会让多个任务的架构决策一起混进 guidance。）
+if bash "$SCRIPT_DIR/knowledge-resolver.sh" "$TASKDIR" >/dev/null 2>&1; then
+  LEGACY_OUT="$TASKDIR/context-package.json"
+  if node -e '
+    const fs=require("fs");
+    const pkg=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+    const g=(pkg.context.guidance||[]).map(e=>e.source);
+    const errs=[];
+    if (g.some(s=>/ARCHITECTURE-/i.test(s))) errs.push("无 task_id 时不应加载任何 task-scope ARCHITECTURE-*，实际：" + g.filter(s=>/ARCHITECTURE-/i.test(s)).join(", "));
+    if (errs.length){ console.error(errs.join("\n")); process.exit(1); }
+    console.log("fail-closed ok");
+  ' "$LEGACY_OUT"; then
+    pass "resolver: 无 task_id 时 task-scope ARCHITECTURE-* 不加载（fail closed）"
+  else
+    fail "resolver: 无 task_id 泄漏 task-scope ARCHITECTURE-*（见上）"
+  fi
+else
+  fail "resolver: 无 --task 兼容调用失败"
+fi
+
 echo ""
 echo "=== 3. change-detection：status 晋升（Candidate→Accepted）触发重扫 ==="
 cat > "$FIXTURE/runtime/knowledge.json" <<'EOF'

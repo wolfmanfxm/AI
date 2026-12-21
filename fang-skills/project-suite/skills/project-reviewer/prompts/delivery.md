@@ -13,6 +13,13 @@
 5. **Validation notes**（元审查结果）
 6. **Independent QA**（命中触发条件时）——`Missed` / `Confirmed` / `Rejected` 三节；
    未命中 → 标 `[QA SKIPPED: 未命中触发条件]` 或 `[QA SKIPPED: 原因]`
+7. **ID Traceability 检查**（写入 REVIEW-<task_id>.md 后执行）——运行
+   `bash shared/scripts/check-artifacts.sh .project-knowledge`，读取
+   `.project-knowledge/artifact-consistency-report.md` 的 `## 5. ID Traceability` 段：
+   - 该检查按 Task 分组，只在同一 Task 的 PLAN / ARCHITECTURE / REVIEW 之间解析 ID（R-/T-/D-/AC-）。
+   - 本 Task 报孤立引用（如 `against: AC-xxx` / `implements: D-xxx` 无上游定义）→ 在 REVIEW 的
+     **Validation notes** 记录 `⚠️ ID Traceability: <明细>`，补齐引用后复跑确认清零。
+   - 无孤立引用 → 在 Validation notes 记一行 `✅ ID Traceability（check-artifacts.sh 按 Task 校验）`。
 
 ## Exit
 

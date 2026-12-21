@@ -114,59 +114,90 @@ else
 fi
 
 echo "" >> "$REPORT"
-echo "## 5. ID Traceability（Decision-traceable）" >> "$REPORT"
+echo "## 5. ID Traceability（Decision-traceable，按 Task 分组）" >> "$REPORT"
 echo "" >> "$REPORT"
 
-# 5a. 提取 Requirement 定义（R-xxx: 列表项）与 Task 的 satisfies 引用（区分定义 vs 引用，避免空转）
-if compgen -G "$KNOWLEDGE_DIR/proposals/PLAN-*.md" > /dev/null 2>&1; then
+# 5a. Task 内部 ID（R-/T-/D-/AC-）只在**同一 Task** 的 PLAN / ARCHITECTURE / REVIEW 之间解析。
+# ⚠️ 不能把所有 PLAN / ARCHITECTURE / REVIEW 的 ID 合进一个全局集合：Task A 漏定义的 R-001
+#    会被 Task B 的 R-001 掩盖 → False PASS。Task 按文件名 `PLAN-<task_id>.md` 分组；
+#    没有 task_id 后缀的 `PLAN.md` / `ARCHITECTURE.md` / `REVIEW.md` 归入 legacy 组。
+if compgen -G "$KNOWLEDGE_DIR/proposals/PLAN*.md" > /dev/null 2>&1; then
   orphan_ids=0
-  # 定义：R-xxx: 形式（Scope In 列表项）；引用：satisfies: R-xxx
-  defined_reqs=$(grep -oE "R-[0-9]{3}:" "$KNOWLEDGE_DIR/proposals/PLAN-"*.md 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
-  referenced_reqs=$(grep -oE "satisfies:.*R-[0-9]{3}" "$KNOWLEDGE_DIR/proposals/PLAN-"*.md 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
+  for plan in "$KNOWLEDGE_DIR"/proposals/PLAN*.md; do
+    [ -f "$plan" ] || continue
+    base="$(basename "$plan")"
+    tid="${base#PLAN-}"; tid="${tid%.md}"
+    arch_files=()
+    review_files=()
+    if [ "$base" = "PLAN.md" ]; then
+      label="legacy"
+      [ -f "$KNOWLEDGE_DIR/decisions/ARCHITECTURE.md" ] && arch_files+=("$KNOWLEDGE_DIR/decisions/ARCHITECTURE.md")
+      [ -f "$KNOWLEDGE_DIR/reports/REVIEW.md" ] && review_files+=("$KNOWLEDGE_DIR/reports/REVIEW.md")
+    else
+      label="$tid"
+      for f in "$KNOWLEDGE_DIR/decisions/ARCHITECTURE-${tid}.md" "$KNOWLEDGE_DIR/decisions/ARCHITECTURE-${tid}-"*.md; do
+        [ -f "$f" ] && arch_files+=("$f")
+      done
+      for f in "$KNOWLEDGE_DIR/reports/REVIEW-${tid}.md" "$KNOWLEDGE_DIR/reports/REVIEW-${tid}-"*.md; do
+        [ -f "$f" ] && review_files+=("$f")
+      done
+    fi
+    task_orphans=0
 
-  for req in $referenced_reqs; do
-    if ! echo "$defined_reqs" | grep -q "$req"; then
-      echo "- ⚠️ Task 的 satisfies 引用 $req，但未定义该 Requirement（无 R-xxx: 列表项）" >> "$REPORT"
-      ((orphan_ids++))
-      ((ISSUES++))
+    # 定义：R-xxx: 形式（Scope In 列表项）；引用：satisfies: R-xxx
+    defined_reqs=$(grep -oE "R-[0-9]{3}:" "$plan" 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
+    referenced_reqs=$(grep -oE "satisfies:.*R-[0-9]{3}" "$plan" 2>/dev/null | grep -oE "R-[0-9]{3}" | sort -u || true)
+    for req in $referenced_reqs; do
+      if ! printf '%s\n' "$defined_reqs" | grep -qx "$req"; then
+        echo "- ⚠️ [Task $label] Task 的 satisfies 引用 $req，但本 Task 的 PLAN 未定义该 Requirement（无 R-xxx: 列表项）" >> "$REPORT"
+        task_orphans=$((task_orphans + 1)); orphan_ids=$((orphan_ids + 1)); ISSUES=$((ISSUES + 1))
+      fi
+    done
+
+    # 定义：#### T-xxx: 详情头；引用：verifies: T-xxx（AC）
+    defined_tasks=$(grep -oE "#### T-[0-9]{3}:" "$plan" 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
+    referenced_tasks=$(grep -oE "verifies:.*T-[0-9]{3}" "$plan" 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
+    for task in $referenced_tasks; do
+      if ! printf '%s\n' "$defined_tasks" | grep -qx "$task"; then
+        echo "- ⚠️ [Task $label] AC 的 verifies 引用 $task，但本 Task 的 PLAN 未定义该 Task（无 #### T-xxx: 详情头）" >> "$REPORT"
+        task_orphans=$((task_orphans + 1)); orphan_ids=$((orphan_ids + 1)); ISSUES=$((ISSUES + 1))
+      fi
+    done
+
+    # 定义：D-xxx（本 Task 的 PLAN）；引用：implements: D-xxx（本 Task 的 ARCHITECTURE）
+    defined_decisions=$(grep -oE "D-[0-9]{3}" "$plan" 2>/dev/null | sort -u || true)
+    if [ "${#arch_files[@]}" -gt 0 ]; then
+      referenced_decisions=$(cat "${arch_files[@]}" 2>/dev/null | grep -oE "implements:.*D-[0-9]{3}" | grep -oE "D-[0-9]{3}" | sort -u || true)
+    else
+      referenced_decisions=""
+    fi
+    for d in $referenced_decisions; do
+      if ! printf '%s\n' "$defined_decisions" | grep -qx "$d"; then
+        echo "- ⚠️ [Task $label] ADR 的 implements 引用 $d，但本 Task 的 PLAN 未定义该 Decision" >> "$REPORT"
+        task_orphans=$((task_orphans + 1)); orphan_ids=$((orphan_ids + 1)); ISSUES=$((ISSUES + 1))
+      fi
+    done
+
+    # 定义：AC-xxx（本 Task 的 PLAN）；引用：against: AC-xxx（本 Task 的 REVIEW）
+    defined_acs=$(grep -oE "AC-[0-9]{3}" "$plan" 2>/dev/null | sort -u || true)
+    if [ "${#review_files[@]}" -gt 0 ]; then
+      referenced_acs=$(cat "${review_files[@]}" 2>/dev/null | grep -oE "against:.*AC-[0-9]{3}" | grep -oE "AC-[0-9]{3}" | sort -u || true)
+    else
+      referenced_acs=""
+    fi
+    for ac in $referenced_acs; do
+      if ! printf '%s\n' "$defined_acs" | grep -qx "$ac"; then
+        echo "- ⚠️ [Task $label] Review Finding 的 against 引用 $ac，但本 Task 的 PLAN 未定义该 AC" >> "$REPORT"
+        task_orphans=$((task_orphans + 1)); orphan_ids=$((orphan_ids + 1)); ISSUES=$((ISSUES + 1))
+      fi
+    done
+
+    if [ "$task_orphans" -eq 0 ]; then
+      echo "✅ [Task $label] ID 引用全部解析" >> "$REPORT"
     fi
   done
 
-  # 定义：#### T-xxx: 详情头；引用：verifies: T-xxx（AC）
-  defined_tasks=$(grep -oE "#### T-[0-9]{3}:" "$KNOWLEDGE_DIR/proposals/PLAN-"*.md 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
-  referenced_tasks=$(grep -oE "verifies:.*T-[0-9]{3}" "$KNOWLEDGE_DIR/proposals/PLAN-"*.md 2>/dev/null | grep -oE "T-[0-9]{3}" | sort -u || true)
-
-  for task in $referenced_tasks; do
-    if ! echo "$defined_tasks" | grep -q "$task"; then
-      echo "- ⚠️ AC 的 verifies 引用 $task，但未定义该 Task（无 #### T-xxx: 详情头）" >> "$REPORT"
-      ((orphan_ids++))
-      ((ISSUES++))
-    fi
-  done
-
-  # 定义：D-xxx（PLAN）；引用：implements: D-xxx（ARCHITECTURE）
-  defined_decisions=$(grep -oE "D-[0-9]{3}" "$KNOWLEDGE_DIR/proposals/PLAN-"*.md 2>/dev/null | sort -u || true)
-  referenced_decisions=$(grep -oE "implements:.*D-[0-9]{3}" "$KNOWLEDGE_DIR/decisions/ARCHITECTURE-"*.md 2>/dev/null | grep -oE "D-[0-9]{3}" | sort -u || true)
-  for d in $referenced_decisions; do
-    if ! echo "$defined_decisions" | grep -q "$d"; then
-      echo "- ⚠️ ADR 的 implements 引用 $d，但 PLAN 未定义该 Decision" >> "$REPORT"
-      ((orphan_ids++))
-      ((ISSUES++))
-    fi
-  done
-
-  # 定义：AC-xxx（PLAN）；引用：against: AC-xxx（REVIEW）
-  defined_acs=$(grep -oE "AC-[0-9]{3}" "$KNOWLEDGE_DIR/proposals/PLAN-"*.md 2>/dev/null | sort -u || true)
-  referenced_acs=$(grep -oE "against:.*AC-[0-9]{3}" "$KNOWLEDGE_DIR/reports/REVIEW-"*.md 2>/dev/null | grep -oE "AC-[0-9]{3}" | sort -u || true)
-  for ac in $referenced_acs; do
-    if ! echo "$defined_acs" | grep -q "$ac"; then
-      echo "- ⚠️ Review Finding 的 against 引用 $ac，但 PLAN 未定义该 AC" >> "$REPORT"
-      ((orphan_ids++))
-      ((ISSUES++))
-    fi
-  done
-
-  [ "$orphan_ids" -eq 0 ] && echo "✅ All ID references resolve（无孤立 ID）" >> "$REPORT"
+  if [ "$orphan_ids" -eq 0 ]; then echo "✅ All ID references resolve（无孤立 ID）" >> "$REPORT"; fi
 else
   echo "ℹ️  No PLAN found — ID traceability skipped" >> "$REPORT"
 fi

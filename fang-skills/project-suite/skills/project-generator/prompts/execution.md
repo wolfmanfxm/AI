@@ -81,7 +81,7 @@ decisions:
       - { option: "原生表单组件", reason: "不符合项目规范, Reviewer 会标记为 antipattern" }
     reason: "项目 convention, 331 files use it"
     evidence: ["conventions: <统一表单封装> is standard"]
-    confidence: 0.96
+    confidence: 96
     risk: "无"
     owner: "generator"
 ```

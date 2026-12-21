@@ -134,8 +134,12 @@ for (const [capName, cap] of Object.entries(index.capabilities || {})) {
         });
       } else {
         // task-scope decision → 不进 blocking，作 advisory 参考
-        // 任务隔离：ARCHITECTURE-* 只取当前 task 的（其他 task 的留给 History Recall）。
-        if (taskId && /^ARCHITECTURE-/i.test(path.basename(source))) {
+        // 任务隔离（fail closed）：
+        //   - 有 taskId：ARCHITECTURE-* 只取当前 task 的（其他 task 的留给 History Recall）
+        //   - 无 taskId：不加载任何 task-scope ARCHITECTURE-*——不能因为「没传任务身份」
+        //     就跳过过滤，把多个任务的架构决策一起混进 guidance。
+        if (/^ARCHITECTURE-/i.test(path.basename(source))) {
+          if (!taskId) continue;
           const base = path.basename(source);
           const own = base === `ARCHITECTURE-${taskId}.md` || base.startsWith(`ARCHITECTURE-${taskId}-`);
           if (!own) continue;

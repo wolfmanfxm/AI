@@ -489,3 +489,36 @@ var=$(grep -c X f 2>/dev/null || echo 0)     # ❌
 I2/4.4 只校验**带 `.project-knowledge/` 前缀**的写法。裸写目录名（`components/`）或裸文件名
 （`CHANGELOG.md`）机器无法判断是知识产物还是项目文件——**只能靠人工评审**，已写进契约头的路径写法约定。
 `skills/*/references/` 里仍有大量裸写（如 `development-flow.md` 的 `components/`），多为上下文内的相对引用，不必改。
+
+### G7 — Graphify 正式接入验证（未开始，POC ≠ 正式能力）
+
+Graphify 当前是 Optional / Experimental adapter：`adapter-registry.yaml` 标 `optional: graphify`，
+没有任何 Skill 正式消费 `@adapter:graph.symbol_*`。不要为「看起来完整」强行接入。
+
+未来唯一工作单元（证明能发现 `graph.json` 审查遗漏的影响关系后，才保留 Consumer）：
+
+```
+Graphify Provider → Project Reviewer → Symbol Impact / Callers 查询
+  → REVIEW-<task_id>.md → 对比现有 graph.json 的审查效果
+```
+
+在此之前保持 Optional / Read-only，保守语义不变（图级 unresolved `ref_*` → 前端 Impact 标 partial；
+不引入 Vue Alias Resolver；不修改 `graph.json` SSOT）。
+
+### G8 — Contract Cleanup（2026-12-21）
+
+- `check-reliability.sh`：计数器改 `$((X + 1))`（`((X++))` 在 GNU bash 4+ `set -e` 下首次递增即退出）；
+  `find` 的 `-o` 加括号；Snapshot 契约改为整份 `.project-knowledge/` 快照 + 可选 `snapshot-manifest.json`
+  （或自动发现 fixture），去掉未使用的 `skill-name` 参数；新增 `check-reliability-selftest.sh`
+  （正常 / 缺失 / 异常快照 + find 优先级 + fixture manifest）。
+- `check-artifacts.sh`：§5 ID Traceability 按 Task 分组解析（修跨 Task 的 False PASS）；
+  Reviewer Delivery 实际调用 `check-artifacts.sh` 并记录结果。
+- `knowledge-resolver.mjs`：无 `task_id` 时不加载任何 task-scope `ARCHITECTURE-*`（fail closed）。
+- `stage-templates/discovery.md`：去掉全局 `discovery.json` 契约（`discovery.json` 仅属 Analyzer）；
+  补 Pending New Task 的 task-scoped 读取时序。
+- Architect：`rules.yaml` PLAN `required: false` 对齐 skill.yaml；删除 `gates.yaml` 无消费者的
+  `min_coverage: 100`；Execution 接入 Challenge/Grill 步骤；Decision Record / verifier 的 confidence
+  统一 0–100（planner / generator 示例同步）。
+- Graphify 文档说明 `limitations[].scope = "file-impact"` 是图级限制作用到该能力，非单文件缺陷；
+  `adapter-protocol.md` 明确 Capability Seam 验收四项缺一不可（Contract + Provider + Consumer +
+  Integration Test），Graphify 因缺 Consumer 保持 Optional。

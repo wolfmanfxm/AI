@@ -1,22 +1,34 @@
 #!/bin/bash
-# Cross-Run Reliability Checker v1.0
-# Compares two .project-knowledge/runtime/ snapshots to measure skill stability.
+# Cross-Run Reliability Checker v1.1
+# Compares two .project-knowledge snapshots to measure skill stability.
 #
-# Usage: bash shared/scripts/check-reliability.sh <snapshot-A> <snapshot-B> [skill-name]
-#   snapshot-A/B: directories containing state.json + manifest.json + output files
-#   skill-name:    optional, filter to one skill
+# Usage: bash shared/scripts/check-reliability.sh <snapshot-A> <snapshot-B>
+#   snapshot-A/B: 两次运行的 .project-knowledge 快照目录。推荐整份复制：
+#     cp -r .project-knowledge/ snapshots/run-$(date +%Y%m%d-%H%M%S)/
+#   至少包含 runtime 数据（state.json 位于快照根或 runtime/state.json）。
+#
+#   Fixture 输入（对比两次运行是否用同一份输入）：
+#     - 可选 <snapshot>/snapshot-manifest.json 显式声明（路径相对快照根）：
+#       { "schemaVersion": "1.0", "task_id": "task-...",
+#         "fixtures": ["context.json", "graph.json",
+#                      "proposals/PLAN-task-xxx.md",
+#                      "decisions/ARCHITECTURE-task-xxx.md"] }
+#     - 未提供 manifest 时自动发现 context.json / graph.json /
+#       PLAN-*.md / ARCHITECTURE-*.md（按相对路径配对）。
+#
+# Exit: 0 = RELIABILITY HIGH; 1 = ADEQUATE/LOW warnings; 2 = FAILED（快照不可读）
 
 set -euo pipefail
 
 SNAPSHOT_A="${1:-}"
 SNAPSHOT_B="${2:-}"
-SKILL_FILTER="${3:-}"
 
 if [ -z "$SNAPSHOT_A" ] || [ -z "$SNAPSHOT_B" ]; then
-  echo "Usage: bash check-reliability.sh <snapshot-A-dir> <snapshot-B-dir> [skill-name]"
+  echo "Usage: bash check-reliability.sh <snapshot-A-dir> <snapshot-B-dir>"
   echo ""
-  echo "Snapshots are directories containing .project-knowledge/runtime/ files from two different runs."
-  echo "Create a snapshot: cp -r .project-knowledge/runtime/ snapshots/run-$(date +%Y%m%d-%H%M%S)/"
+  echo "Snapshots are copies of .project-knowledge/ from two different runs (at least runtime data)."
+  echo "Create a snapshot: cp -r .project-knowledge/ snapshots/run-$(date +%Y%m%d-%H%M%S)/"
+  echo "Optional fixture manifest: <snapshot>/snapshot-manifest.json"
   exit 1
 fi
 
@@ -24,8 +36,12 @@ red() { echo -e "\033[31m$1\033[0m"; }
 yellow() { echo -e "\033[33m$1\033[0m"; }
 green() { echo -e "\033[32m$1\033[0m"; }
 
+# state.json 兼容两种快照布局：整份 .project-knowledge 快照（runtime/state.json）
+# 或只复制 runtime/ 的快照（state.json 在快照根）。
 STATE_A="$SNAPSHOT_A/state.json"
+[ -f "$STATE_A" ] || STATE_A="$SNAPSHOT_A/runtime/state.json"
 STATE_B="$SNAPSHOT_B/state.json"
+[ -f "$STATE_B" ] || STATE_B="$SNAPSHOT_B/runtime/state.json"
 PASS=0; WARN=0; FAIL=0
 
 echo "========================================"
@@ -38,12 +54,14 @@ echo ""
 # ⚠️ 快照可读性前置检查。没有这一步、`set -euo pipefail` 下快照不存在时脚本会
 #    **在打完表头后静默中止**（exit 1）——与「查出问题」用同一个退出码，调用方无法区分
 #    「比较完成但不可靠」和「根本没比较」。
-#    同时这也让 FAIL 有了真实含义：全文若**没有任何 `((FAIL++))`**，「Failed: 0/5」恒为 0、
-#    下面的 `exit 2` 是永假分支。
+#    同时这也让 FAIL 有了真实含义。
+# ⚠️ 计数器一律用 `X=$((X + 1))`，不要用 `((X++))`：后者的退出状态是递增**前**的值，
+#    从 0 递增时返回 1，GNU bash 4+ 的 `set -e` 会让脚本当场退出（macOS bash 3.2 不触发，
+#    所以只在 Linux/CI 上炸——更难发现）。
 for d in "$SNAPSHOT_A" "$SNAPSHOT_B"; do
   if [ ! -d "$d" ]; then
     red "  ❌ 快照目录不存在或不可读：$d"
-    ((FAIL++))
+    FAIL=$((FAIL + 1))
   fi
 done
 if [ "$FAIL" -gt 0 ]; then
@@ -53,127 +71,164 @@ if [ "$FAIL" -gt 0 ]; then
 fi
 
 # ═══ Dimension 1: Structural — output file count ═══
-count_a=$(find "$SNAPSHOT_A" -type f -name "*.md" -o -name "*.json" 2>/dev/null | wc -l | tr -d ' ')
-count_b=$(find "$SNAPSHOT_B" -type f -name "*.md" -o -name "*.json" 2>/dev/null | wc -l | tr -d ' ')
+# ⚠️ find 的 AND 比 OR 绑定更紧：不写括号时 `*.json` 不受 `-type f` 约束（目录名以 .json 结尾也会计数）。
+count_a=$(find "$SNAPSHOT_A" -type f \( -name "*.md" -o -name "*.json" \) 2>/dev/null | wc -l | tr -d ' ')
+count_b=$(find "$SNAPSHOT_B" -type f \( -name "*.md" -o -name "*.json" \) 2>/dev/null | wc -l | tr -d ' ')
 if [ "$count_a" -gt 0 ] && [ "$count_b" -gt 0 ]; then
   delta=$((count_b - count_a))
   pct=$(( delta * 100 / (count_a > 0 ? count_a : 1) ))
   abs_pct=${pct#-}
   if [ "$abs_pct" -le 20 ]; then
     green "  ✅ Structural: ${count_a} → ${count_b} files (Δ${pct}% ≤ 20%)"
-    ((PASS++))
+    PASS=$((PASS + 1))
   else
     yellow "  ⚠️  Structural: ${count_a} → ${count_b} files (Δ${pct}% > 20%)"
-    ((WARN++))
+    WARN=$((WARN + 1))
   fi
 else
   yellow "  ⚠️  Structural: insufficient data (A:$count_a B:$count_b)"
-  ((WARN++))
+  WARN=$((WARN + 1))
 fi
 
 # ═══ Dimension 2: Confidence stability ═══
 # ⚠️ 关键：**「比不了」必须与「比了且稳定」区分开**。
-#    `... | head -1 || echo "0"` 的 `|| echo "0"` 是死代码（head 恒成功），取不到 confidence 时两边
-#    都是**空串**，`$((conf_a - conf_b))` 把空变量当 0 → Δ0 → ✅「稳定」。state.json 里根本没有
-#    confidence 字段时也会照样输出 `✅ Confidence: 0 → 0 (Δ0 ≤ 15)`。
+#    取不到 confidence 时两边都是**空串**，`$((conf_a - conf_b))` 把空变量当 0 → Δ0 → ✅「稳定」。
 if [ -f "$STATE_A" ] && [ -f "$STATE_B" ]; then
   # 空白容忍：文档样例是 `"confidence": 92`（带空格），但 JSON.stringify 产出的是 `"confidence":92`
-  # （无空格）。正则必须容忍 `[[:space:]]*`，硬编码一个空格会**完全取不到值**。
+  # （无空格）。正则必须容忍 `[[:space:]]*`。
   conf_a=$(grep -oE '"confidence"[[:space:]]*:[[:space:]]*[0-9]+' "$STATE_A" 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)
   conf_b=$(grep -oE '"confidence"[[:space:]]*:[[:space:]]*[0-9]+' "$STATE_B" 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)
   if [ -z "$conf_a" ] || [ -z "$conf_b" ]; then
     yellow "  ⚠️  Confidence: 至少一侧没有可读的 confidence 数值（A:'${conf_a}' B:'${conf_b}'）——**无法比较**，不等于稳定"
-    ((WARN++))
+    WARN=$((WARN + 1))
   else
     delta=$((conf_a - conf_b))
     abs_delta=${delta#-}
     if [ "$abs_delta" -le 15 ]; then
       green "  ✅ Confidence: ${conf_a} → ${conf_b} (Δ${delta} ≤ 15)"
-      ((PASS++))
+      PASS=$((PASS + 1))
     else
       yellow "  ⚠️  Confidence: ${conf_a} → ${conf_b} (Δ${delta} > 15)"
-      ((WARN++))
+      WARN=$((WARN + 1))
     fi
   fi
 else
   yellow "  ⚠️  Confidence: state.json missing in one snapshot"
-  ((WARN++))
+  WARN=$((WARN + 1))
 fi
 
 # ═══ Dimension 3: Stage completion ═══
 if [ -f "$STATE_A" ] && [ -f "$STATE_B" ]; then
   # 不要写 `grep -c X f || echo 0`：零匹配时 grep 已打印 0 且 exit 1，`|| echo 0` 再补一个
-  # → 变量成两行 `0\n0` → `[ "$a" -eq "$b" ]` 报错并**恒落 else**，于是「两边都是 0」本应 ✅
-  #   的场景永远被判 mismatch。
+  # → 变量成两行 `0\n0` → `[ "$a" -eq "$b" ]` 报错并**恒落 else**。
   completed_a=$(grep -c '"status": "completed"' "$STATE_A" 2>/dev/null || true); completed_a=${completed_a:-0}
   completed_b=$(grep -c '"status": "completed"' "$STATE_B" 2>/dev/null || true); completed_b=${completed_b:-0}
   if [ "$completed_a" -eq "$completed_b" ]; then
     green "  ✅ Stage: same completed count ($completed_a)"
-    ((PASS++))
+    PASS=$((PASS + 1))
   else
     yellow "  ⚠️  Stage: ${completed_a} → ${completed_b} completed (mismatch)"
-    ((WARN++))
+    WARN=$((WARN + 1))
   fi
 else
   yellow "  ⚠️  Stage: state.json missing"
-  ((WARN++))
+  WARN=$((WARN + 1))
 fi
 
 # ═══ Dimension 4: Fixture checksums (compare fixture file content stability) ═══
-# ⚠️ 两处陷阱要避开：
-#   1. md5_a / md5_b 不要算出来却**全文零引用**（死代码），真比对应放下面的循环里。
-#   2. 摘要不能用 `md5 -q ... || echo ""`：平台没有 md5（Linux 只有 md5sum）时两侧都是空串，
-#      `"" = ""` 恒真 → 照样输出「✅ N/N checksums match (inputs stable)」，CI 上会静默全绿。
-#      现在先探 md5 是否可用；比对失败时两侧用**不同**哨兵值，确保不会误判相等。
+# ⚠️ 陷阱：
+#   1. 摘要不能用 `md5 -q ... || echo ""`：平台没有 md5 时两侧都是空串 → 误判相等。
+#      先探 md5 是否可用；比对失败时两侧用**不同**哨兵值。
+#   2. Fixture 输入由 snapshot-manifest.json 声明，或自动发现
+#      context.json / graph.json / PLAN-*.md / ARCHITECTURE-*.md（仅当快照包含 .project-knowledge
+#      根产物时才存在；只复制 runtime/ 时须用 manifest 或整份快照）。
 if ! command -v md5 >/dev/null 2>&1 && ! command -v md5sum >/dev/null 2>&1; then
   yellow "  ⚠️  Fixture: 平台既无 md5 也无 md5sum —— **无法校验**，不等于稳定"
-  ((WARN++))
+  WARN=$((WARN + 1))
 else
   md5_of() {   # $1=文件；输出摘要，失败输出唯一哨兵
     if command -v md5 >/dev/null 2>&1; then md5 -q "$1" 2>/dev/null || echo "FAILED:$1"
     else md5sum "$1" 2>/dev/null | cut -d' ' -f1 || echo "FAILED:$1"; fi
   }
-  fixture_matches=0; fixture_total=0
-  for fixture in "context.json" "graph.json" "PLAN.md" "ARCHITECTURE.md"; do
-    fa="$SNAPSHOT_A/$fixture"; fb="$SNAPSHOT_B/$fixture"
-    if [ -f "$fa" ] && [ -f "$fb" ]; then
-      ((fixture_total++))
-      sa=$(md5_of "$fa"); sb=$(md5_of "$fb")
-      if [ "$sa" = "$sb" ] && [ "${sa#FAILED:}" = "$sa" ]; then
-        ((fixture_matches++))
+  fixture_list() {   # $1=快照目录 → 每行一个相对快照根的 fixture 路径
+    local dir="$1"
+    if [ -f "$dir/snapshot-manifest.json" ]; then
+      if command -v node >/dev/null 2>&1; then
+        node -e '
+          const fs = require("fs");
+          try {
+            const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            for (const f of (m.fixtures || [])) {
+              const s = String(f).replace(/^\.\//, "");
+              if (s) console.log(s);
+            }
+          } catch (e) { process.exit(2); }
+        ' "$dir/snapshot-manifest.json" 2>/dev/null || echo "__MANIFEST_ERROR__"
+      else
+        echo "__MANIFEST_ERROR__"
       fi
+      return 0
     fi
-  done
-  if [ "$fixture_total" -gt 0 ]; then
-    if [ "$fixture_matches" -eq "$fixture_total" ]; then
-      green "  ✅ Fixture: ${fixture_matches}/${fixture_total} checksums match (inputs stable)"
-      ((PASS++))
-    else
-      yellow "  ⚠️  Fixture: ${fixture_matches}/${fixture_total} checksums match (inputs changed)"
-      ((WARN++))
-    fi
+    ( cd "$dir" && find . -type f \( -name "context.json" -o -name "graph.json" -o -name "PLAN-*.md" -o -name "ARCHITECTURE-*.md" \) 2>/dev/null | sed 's|^\./||' | LC_ALL=C sort ) || true
+  }
+
+  LIST_A="$(fixture_list "$SNAPSHOT_A")"
+  LIST_B="$(fixture_list "$SNAPSHOT_B")"
+  if printf '%s\n%s\n' "$LIST_A" "$LIST_B" | grep -q "^__MANIFEST_ERROR__$"; then
+    yellow "  ⚠️  Fixture: snapshot-manifest.json 无法解析（或缺少 node）—— **无法校验**"
+    WARN=$((WARN + 1))
   else
-    yellow "  ⚠️  Fixture: no fixture files found to compare"
-    ((WARN++))
+    UNION_FIXTURES="$(printf '%s\n%s\n' "$LIST_A" "$LIST_B" | grep -v '^$' | LC_ALL=C sort -u || true)"
+    fixture_total=0; fixture_matches=0; fixture_mismatch=0; fixture_missing=0
+    while IFS= read -r rel; do
+      [ -n "$rel" ] || continue
+      fa="$SNAPSHOT_A/$rel"; fb="$SNAPSHOT_B/$rel"
+      fixture_total=$((fixture_total + 1))
+      if [ -f "$fa" ] && [ -f "$fb" ]; then
+        sa=$(md5_of "$fa"); sb=$(md5_of "$fb")
+        if [ "$sa" = "$sb" ] && [ "${sa#FAILED:}" = "$sa" ]; then
+          fixture_matches=$((fixture_matches + 1))
+        else
+          fixture_mismatch=$((fixture_mismatch + 1))
+        fi
+      else
+        fixture_missing=$((fixture_missing + 1))
+      fi
+    done <<EOF
+$UNION_FIXTURES
+EOF
+    if [ "$fixture_total" -gt 0 ]; then
+      if [ "$fixture_matches" -eq "$fixture_total" ]; then
+        green "  ✅ Fixture: ${fixture_matches}/${fixture_total} checksums match (inputs stable)"
+        PASS=$((PASS + 1))
+      else
+        yellow "  ⚠️  Fixture: ${fixture_matches}/${fixture_total} match (mismatch ${fixture_mismatch}, missing-in-one-side ${fixture_missing})"
+        WARN=$((WARN + 1))
+      fi
+    else
+      yellow "  ⚠️  Fixture: no fixture files found to compare（整份快照 .project-knowledge/ 或提供 snapshot-manifest.json）"
+      WARN=$((WARN + 1))
+    fi
   fi
 fi
 
 # ═══ Dimension 5: Output section count stability ═══
-sections_a=$(find "$SNAPSHOT_A" -name "*.md" -type f -exec grep -c "^## " {} \; 2>/dev/null | awk '{s+=$1}END{print s+0}')
-sections_b=$(find "$SNAPSHOT_B" -name "*.md" -type f -exec grep -c "^## " {} \; 2>/dev/null | awk '{s+=$1}END{print s+0}')
+sections_a=$(find "$SNAPSHOT_A" -type f -name "*.md" -exec grep -c "^## " {} \; 2>/dev/null | awk '{s+=$1}END{print s+0}' || true)
+sections_b=$(find "$SNAPSHOT_B" -type f -name "*.md" -exec grep -c "^## " {} \; 2>/dev/null | awk '{s+=$1}END{print s+0}' || true)
+sections_a=${sections_a:-0}; sections_b=${sections_b:-0}
 if [ "$sections_a" -gt 0 ] && [ "$sections_b" -gt 0 ]; then
   delta=$((sections_b - sections_a))
   abs_delta=${delta#-}
   if [ "$abs_delta" -le 1 ]; then
     green "  ✅ Output sections: ${sections_a} → ${sections_b} (Δ${delta} ≤ 1)"
-    ((PASS++))
+    PASS=$((PASS + 1))
   else
     yellow "  ⚠️  Output sections: ${sections_a} → ${sections_b} (Δ${delta} > 1)"
-    ((WARN++))
+    WARN=$((WARN + 1))
   fi
 else
   yellow "  ⚠️  Output sections: insufficient data"
-  ((WARN++))
+  WARN=$((WARN + 1))
 fi
 
 echo ""

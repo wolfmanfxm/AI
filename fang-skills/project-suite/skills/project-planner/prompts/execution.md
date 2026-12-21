@@ -39,7 +39,7 @@ decisions:
       - { option: "新建 <其他模块>/", reason: "太泛, 未来可能包含非目标功能" }
     reason: "<目标功能>是独立业务域, 与<已有功能>职责不同"
     evidence: ["<已有模块>/ <N> files", "<其他模块> <M> files (独立模块)"]
-    confidence: 0.85
+    confidence: 85
     risk: "<已有功能>集成需确认"
     owner: "architect"
 ```
